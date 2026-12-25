@@ -15,7 +15,7 @@ A Lua-based Hyprland setup for Arch Linux laptops with integrated graphics. Thre
 <details>
 <summary>More screenshots</summary>
 
-| Empty workspace | Kitty running Fastfetch on workspace 6 |
+| Empty workspace | Kitty running Fastfetch on workspace 2 |
 | :---: | :---: |
 | ![Empty desktop](screenshots/blank-workspace.png) | ![Kitty with Fastfetch](screenshots/kitty-workspace6.png) |
 
