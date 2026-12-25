@@ -1,163 +1,170 @@
-# d33-rice — Hyprland Rice
+# d33-rice
 
-A clean, lightweight, portable **Hyprland v0.55+ Lua** desktop setup built for laptops with integrated graphics. No Electron bars, no heavy background scripts, no hardcoded usernames—just crisp liquid-glass Waybar pills, adaptive wallpaper theming, a frosted-glass Rofi suite, a built-in Theme Manager, and a live GTK3 **Pac-Man "The Last Stand"** Waybar Easter egg.
+A Lua-based Hyprland setup for Arch Linux laptops with integrated graphics. Three floating Waybar panels adapt to your wallpaper, and a built-in Theme Manager keeps the desktop, menus and notifications in sync.
 
----
+[Install](#installation) · [Shortcuts](#shortcuts) · [Laptop controls](#laptop-controls) · [Memory usage](#memory-usage) · [Restore configs](#restore-configs)
 
-## Screenshots
+![Workspace 1 with the three floating Waybar panels](screenshots/workspace1.png)
 
-| Workspace 1 | Blank Workspace |
+[Watch the desktop demo (60 FPS)](screenshots/workspace1-60fps.mp4) · [View the animated preview (GIF)](screenshots/workspace1-50fps.gif)
+
+![Waybar close-up showing workspaces, media controls and system indicators](screenshots/waybar.png)
+
+**Try the yellow icon.** Click Pac-Man on the left of Waybar to start *The Last Stand*. The widgets scatter, get pulled into orbit and disappear until only the power button remains. It fights back. Press `Esc` to cancel.
+
+<details>
+<summary>More screenshots</summary>
+
+| Empty workspace | Kitty running Fastfetch on workspace 6 |
 | :---: | :---: |
-| ![Workspace 1](screenshots/workspace1.png) | ![Blank Workspace](screenshots/blank-workspace.png) |
+| ![Empty desktop](screenshots/blank-workspace.png) | ![Kitty with Fastfetch](screenshots/kitty-workspace6.png) |
 
-| Kitty on Workspace 6 (`fastfetch`) |
-| :---: |
-| ![Kitty Workspace 6](screenshots/kitty-workspace6.png) |
+</details>
 
-### Live Preview (`Workspace 1`)
-![Workspace 1 Live Preview](screenshots/workspace1-50fps.gif)
+## Installation
 
-*(Full 60 FPS video: [workspace1-60fps.mp4](screenshots/workspace1-60fps.mp4))*
+The installer targets **Arch Linux**. The configuration uses **Hyprland 0.55+ Lua** and was tested with **Hyprland 0.57.2** and **Waybar 0.16.0** on Intel UHD graphics.
 
-### Waybar Close-Up
-![Waybar](screenshots/waybar.png)
+> [!IMPORTANT]
+> The installer replaces matching configuration folders under `~/.config` and backs up previous versions to `~/.config/rice-backup-<timestamp>/`. Save any local edits under `~/.local/bin` and `~/.local/share/hypr-theme-manager` separately before installing.
 
----
-
-## Measured Resource Usage (Real Hardware)
-
-Tested on **Dell Latitude 3410** (`Intel Core i5-10310U`, Intel UHD `i915`, `7.5 GiB` RAM, `1920×1080` at `1.2×` scale, **Hyprland 0.57.2** / **Waybar v0.16.0**):
-
-| Component | Live RAM (RSS) | Notes |
-| :--- | ---: | :--- |
-| `Hyprland` | `88.5 MB` | Wayland compositor (Lua config) |
-| `swaync` | `69.2 MB` | Notifications & quick control center |
-| `waybar` | `45.7 MB` | Status bar + live `libwaybar_pacman.so` module (`0%` idle animation CPU) |
-| `hyprsunset` | `5.3 MB` | Hardware-level color temperature toggle |
-| `awww-daemon` | `2.0 MB` | Lightweight Wayland wallpaper daemon |
-| **Core Desktop Total** | **`~210.7 MB`** | *(Optional: `warp-taskbar` adds `98.7 MB` if Cloudflare WARP is used)* |
-
----
-
-## Why It's Recommended for Laptops
-
-- **Low memory footprint (`~211 MB` core):** Leaves almost all RAM free on `8 GB` laptops.
-- **Built for integrated graphics (`i915`):** Avoids expensive real-time shaders and disables blur on large app windows (`no_blur = true` for `.*`, enabled only on lightweight UI layers).
-- **Power-profile toggle on Battery icon:** Click Waybar's battery percentage to cycle *Power Saver → Balanced → Performance* via `power-profiles-daemon`.
-- **Automatic idle management (`hypridle`):** Dims screen at `12 min`, locks with `hyprlock` at `15 min`, DPMS off at `17 min`, suspends at `30 min`.
-- **Night light with temp cycle:** Left-click the Waybar moon/sun icon to toggle `hyprsunset`; right-click to cycle **`6500K → 4800K → 3800K`**.
-- **CPU temperature right next to usage:** Reads `x86_pkg_temp` directly from `/sys/class/thermal/` (`70°C   34%`) with zero `lm_sensors` polling overhead.
-
----
-
-## Highlights & Features
-
-- **Spinning 2px Liquid-Glass Waybar:** 3 floating pills with native GTK3 CSS `@keyframes glass-border-spin` subtle sheen, workspace app icons, centered MPRIS media player, system tray (`show-passive-items: true`), Wi-Fi & Bluetooth popups, and crisp vector Pac-Man icon.
-- **Dynamic Wallpaper Theming:** Changing wallpapers (`Super + W` or `Super + Shift + W`) automatically extracts an accent color for Hyprland's active window border and switches Waybar text contrast between black/white for bright/dark wallpapers.
-- **Interactive Rofi Suite:** App launcher (`Super + D`), emoji picker (`Super + G`), image-preview clipboard history (`Super + Ctrl/Alt + V`), wallpaper picker (`Super + W`), compact Wi-Fi popup (rescan, connect, password prompt, Edit Connections), Theme Switcher (`Super + Shift + T`), and searchable Keybinds Cheatsheet (`Super + K`).
-- **Clean Screenshot & OCR Wrapper:** `grim` + `slurp` with high-contrast gold selection box, live pixel dimensions, instant layer cleanup (no stuck overlays!), and `tesseract` text extraction (`Super + T`).
-- **Hypr Theme Manager (bundled):** Full GUI (`Super + Alt + T`) and quick Rofi popup (`Super + Shift + T`) to manage profiles and presets across Hyprland, Waybar, Rofi, SwayNC, and `wlogout`.
-- **Pac-Man — *THE LAST STAND* Easter Egg:** Click the yellow vector Pac-Man on the left of Waybar to trigger a real-time 60 FPS animation interacting directly with live Waybar widgets via `libwaybar_pacman.so` (zero screenshots, zero restarts, progressive real background transparency clip, panic & escape, elliptical orbital capture, gravitational suction at 70% width, stationary Final Boss power button aura counterattack, snappy dash lunge, boundary-clipped screen wrap, spring pop-in restore, `Escape` to cancel, retro munch sound at 20% volume).
-  - Customize anytime in `~/.config/waybar/pacman-last-stand.conf`.
-- **Unified Font & Dark Mode:** `JetBrainsMono Nerd Font` across Kitty, Waybar, Rofi, Hyprlock, and GTK3/4 (`adw-gtk3-dark`).
-
----
-
-## Recommended Applications Used in This Rice
-
-| Category | App | Why it fits this rice |
-| :--- | :--- | :--- |
-| **Terminal** | `kitty` | GPU-accelerated, crisp ligatures & font rendering, notepad-style `Ctrl+Left/Right/Backspace/C/V` shortcuts |
-| **File Manager (GUI)** | `thunar` | Fast, lightweight GTK3 file manager; integrates cleanly with `adw-gtk3-dark` |
-| **File Manager (TUI)** | `yazi` | Async Rust terminal file manager with fast previews |
-| **Browser** | `firefox` | Reliable Wayland support; launched on Workspace 1 at login |
-| **Status Bar** | `waybar` | Lightweight GTK3 bar extended with our live `libwaybar_pacman.so` module |
-| **Launcher / Menus** | `rofi` | Single lightweight binary powering app launcher, Wi-Fi, clipboard, emoji, wallpaper, theme & keybind popups |
-| **Notifications** | `swaync` | Compact notification daemon + quick toggles (volume, brightness, DND, MPRIS) |
-| **Power Menu** | `wlogout` | Minimal Wayland logout overlay with toggleable keybind (`pkill -x wlogout \|\| wlogout`) |
-| **Wallpaper Daemon** | `awww` | Lightweight (~2 MB RSS) animated wallpaper switcher |
-| **Screenshots & OCR** | `grim` + `slurp` + `tesseract` | Minimal, fast region capture and offline text extraction with zero lingering freeze overlays |
-| **System Info** | `fastfetch` | Near-instant C system info card replacing slower shell-based fetchers |
-| **CLI Upgrades** | `eza`, `bat`, `ripgrep`, `fd`, `fzf`, `zoxide`, `delta` | Faster, icon-rich, syntax-highlighted replacements for `ls`, `cat`, `grep`, `find`, and `cd` |
-
----
-
-## Keybinds (`Super + K` opens searchable popup)
-
-| Keybind | Action |
-| :--- | :--- |
-| `Super + Return` | Terminal (`kitty`) |
-| `Super + E` | File Manager (`thunar`) |
-| `Super + B` | Browser (`firefox`) |
-| `Super + D` | App Launcher (`rofi`) |
-| `Super + K` | Keybinds Cheatsheet Popup |
-| `Super + Shift + T` / `Super + Alt + T` | Theme Switcher Popup / Theme Manager GUI |
-| `Super + W` / `Super + Shift + W` | Wallpaper Picker / Random Wallpaper |
-| `Super + G` | Emoji Picker (`rofi`) |
-| `Super + Ctrl + V` / `Super + Alt + V` | Clipboard History (`cliphist`) |
-| `Super + N` | Notification Center (`swaync`) |
-| `Super + Q` / `Super + C` | Close Active Window |
-| `Super + F` | Toggle Fullscreen |
-| `Super + V` / `Super + Shift + Space` | Toggle Floating |
-| `Super + J` | Toggle Split (`dwindle`) |
-| `Super + P` | Pseudotile |
-| `Super + Arrows` / `Shift + Arrows` / `Alt + HJKL` | Focus / Resize / Swap |
-| `Super + 1–0` / `Shift + 1–0` | Switch / Move to Workspace |
-| `Super + S` / `Super + Alt + S` | Toggle / Move to Scratchpad |
-| `Print` / `Super + Shift + S` | Region Screenshot (clipboard) |
-| `Super + Print` | Fullscreen Screenshot (save + copy) |
-| `Super + T` | OCR Text Extractor (clipboard) |
-| `Super + X` / `Super + Shift + E` | Toggle Power Menu (`wlogout`) |
-| `Super + Alt + L` | Lock Screen (`hyprlock`) |
-| `Super + Alt + R` | Reload Waybar & SwayNC |
-| `Super + Ctrl + B` | Toggle Waybar Visibility |
-| `Super + M` | Exit Hyprland |
-
----
-
-## Installation (Arch Linux)
+With Git installed, clone the repository and preview the changes as your regular user.
 
 ```bash
 git clone https://github.com/DeepanshuMehar/d33-rice.git
 cd d33-rice
 chmod +x install.sh
+./install.sh --dry-run
+```
+
+Review the proposed changes and [installer](install.sh), then run the installation from the same directory.
+
+```bash
 ./install.sh
 ```
 
-**Installer flags:**
-- `--dry-run` — preview actions without modifying files or installing packages.
-- `--skip-packages` — deploy dotfiles and compile `libwaybar_pacman.so` only.
-- `--no-restart` — skip reloading Hyprland / restarting Waybar at the end.
+Log out and select **Hyprland** at the login screen. Firefox opens on workspace 1. Press **Super + K** to search the shortcuts or **Super + W** to choose a wallpaper.
 
-After installing, **log out and select Hyprland** from your display manager (e.g., SDDM).
+| Installer option | Effect |
+| --- | --- |
+| `--dry-run` | Preview changes without installing packages or deploying files. |
+| `--skip-packages` | Deploy the dotfiles and build the Waybar module using existing dependencies. |
+| `--no-restart` | Skip the final Hyprland reload and Waybar restart. |
 
-### Rollback / Uninstall
-- Your previous `~/.config` folders are automatically backed up to `~/.config/rice-backup-<timestamp>/`.
-- To remove only the Pac-Man Easter egg:
-  ```bash
-  ~/.config/waybar/scripts/pacman-last-stand-uninstall.sh
-  ```
+## Customization
 
----
+- **Wallpaper** · Press `Super + W` to pick an image or `Super + Shift + W` for a random one. The active window border picks up an accent from the wallpaper. Waybar switches between black and white text for contrast.
+- **Themes** · Press `Super + Alt + T` to manage presets for Hyprland, Waybar, Rofi, SwayNC and wlogout. Use `Super + Shift + T` to switch presets from Rofi.
+- **Waybar** · The three glass panels show workspace app icons, MPRIS playback controls and a system tray. Click the network or Bluetooth indicator to open its menu.
+- **The Last Stand** · The native GTK3 module `libwaybar_pacman.so` animates live widgets without taking screenshots or restarting Waybar. Adjust it in `~/.config/waybar/pacman-last-stand.conf`.
 
-## Repository Structure
+## Laptop controls
 
-```text
-.
-├── .config/
-│   ├── fastfetch/          # Minimal yellow-accent system info card
-│   ├── gtk-3.0/ & gtk-4.0/ # adw-gtk3-dark + JetBrainsMono Nerd Font
-│   ├── hypr/               # hyprland.lua, hyprlock, hypridle, scripts
-│   ├── kitty/              # Terminal config + notepad-style bindings
-│   ├── rofi/               # Launcher, emoji, cliphist, wallpaper & theme popup
-│   ├── swaync/             # Notification center (20% volume)
-│   ├── waybar/             # 3-pill liquid-glass bar, Wi-Fi, night mode, Pac-Man module
-│   └── wlogout/            # Toggleable power menu (relative icon paths)
-├── .local/
-│   ├── bin/                # hypr-theme-manager & hypr-theme-popup launchers
-│   └── share/hypr-theme-manager/
-├── screenshots/            # Drop showcase screenshots here
-├── install.sh              # Portable Arch installer + C module builder
-├── .gitignore
-└── README.md
+| Control | What it does |
+| --- | --- |
+| Click the battery percentage | Cycle through the profiles available from `power-profiles-daemon`. |
+| Left-click the sun or moon | Toggle night light with `hyprsunset`. |
+| Right-click the sun or moon | Cycle through 6500 K, 4800 K and 3800 K. |
+| CPU indicator | Show usage and package temperature from the `x86_pkg_temp` thermal zone. |
+
+**Idle timers** run from the last input. The screen dims after 12 minutes, locks after 15, turns off after 17 and the laptop suspends after 30. Adjust these defaults in [the Hyprland configuration folder](.config/hypr/).
+
+Blur is limited to desktop UI layers. Regular application windows have blur disabled to reduce GPU work. The CPU temperature display depends on your kernel exposing the expected thermal zone.
+
+## Shortcuts
+
+`Super` is usually the Windows key. Press `Super + K` for the searchable list.
+
+| Keys | Action |
+| --- | --- |
+| `Super + Return` | Open Kitty |
+| `Super + D` | Launch an application |
+| `Super + E` | Open Thunar |
+| `Super + B` | Open Firefox |
+| `Super + Q` or `Super + C` | Close the focused window |
+| `Super + 1–0` | Switch workspaces |
+| `Super + N` | Open the notification center |
+| `Super + Alt + L` | Lock the screen |
+| `Super + X` or `Super + Shift + E` | Toggle the power menu |
+
+<details>
+<summary>Windows and workspaces</summary>
+
+| Keys | Action |
+| --- | --- |
+| `Super + Arrows` | Move focus |
+| `Shift + Arrows` | Resize the window |
+| `Alt + H/J/K/L` | Swap windows |
+| `Shift + 1–0` | Move the window to a workspace |
+| `Super + F` | Toggle fullscreen |
+| `Super + V` or `Super + Shift + Space` | Toggle floating |
+| `Super + J` | Toggle split direction in dwindle |
+| `Super + P` | Toggle pseudotiling |
+| `Super + S` | Toggle the scratchpad |
+| `Super + Alt + S` | Move the window to the scratchpad |
+
+</details>
+
+<details>
+<summary>Clipboard, capture and session controls</summary>
+
+| Keys | Action |
+| --- | --- |
+| `Super + G` | Pick an emoji |
+| `Super + Ctrl + V` or `Super + Alt + V` | Browse clipboard history with image previews |
+| `Print` or `Super + Shift + S` | Copy a selected region |
+| `Super + Print` | Save and copy a full-screen screenshot |
+| `Super + T` | Extract text from a region with Tesseract and copy it |
+| `Super + Alt + R` | Reload Waybar and SwayNC |
+| `Super + Ctrl + B` | Toggle Waybar visibility |
+| `Super + M` | Exit Hyprland |
+
+</details>
+
+## Memory usage
+
+One snapshot on a **Dell Latitude 3410** with an Intel Core i5-10310U, Intel UHD graphics (`i915`), 7.5 GiB of RAM and a 1920 × 1080 display at 1.2× scale.
+
+| Process | Reported RSS |
+| --- | ---: |
+| Hyprland | 88.5 MB |
+| swaync | 69.2 MB |
+| waybar with the GTK3 module loaded | 45.7 MB |
+| hyprsunset | 5.3 MB |
+| awww-daemon | 2.0 MB |
+| **Sum of these five processes** | **210.7 MB** |
+
+RSS includes shared pages, so adding the numbers can count some memory more than once. This snapshot excludes Firefox, hypridle, other session services and the rest of the OS. The optional Cloudflare WARP tray process measured 98.7 MB separately.
+
+To inspect the same process names on your machine, run the following in a Hyprland session. The RSS column is in KiB.
+
+```bash
+ps -C Hyprland,swaync,waybar,hyprsunset,awww-daemon -o pid,comm,rss --sort=-rss
 ```
+
+## Configuration files
+
+| Location | What to edit |
+| --- | --- |
+| [Hyprland](.config/hypr/) | Lua configuration, window rules, shortcuts, idle timers and lock screen |
+| [Waybar](.config/waybar/) | Panel layout, glass styling, indicators and Easter egg |
+| [Rofi](.config/rofi/) | Launcher, emoji, clipboard and wallpaper menus |
+| [SwayNC](.config/swaync/) and [wlogout](.config/wlogout/) | Notifications, quick settings and power menu |
+| [Kitty](.config/kitty/) and [Fastfetch](.config/fastfetch/) | Terminal shortcuts and system information |
+| [GTK 3](.config/gtk-3.0/) and [GTK 4](.config/gtk-4.0/) | Dark theme and JetBrainsMono Nerd Font settings |
+| [Theme Manager](.local/share/hypr-theme-manager/) and [launchers](.local/bin/) | Theme profiles, GUI and quick switcher |
+
+## Restore configs
+
+To remove **only the Waybar Easter egg**, run the bundled script.
+
+```bash
+~/.config/waybar/scripts/pacman-last-stand-uninstall.sh
+```
+
+To return to your previous configuration, log out of Hyprland and use another session or a TTY.
+
+1. Find the matching backup with `ls -dt ~/.config/rice-backup-*/` and inspect its contents.
+2. Move the current rice folders you want to replace to a separate location. Copy the corresponding backed-up folders into `~/.config/`. For example, restore the saved `waybar` folder to `~/.config/waybar`.
+3. Review files installed under `~/.local` and any new folders that had no previous version. Restore your own copies where applicable.
+4. Log back in. Restoring configuration files leaves installed packages in place.
