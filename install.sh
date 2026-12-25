@@ -1,0 +1,163 @@
+#!/usr/bin/env bash
+# =============================================================================
+#  Arch Linux + Hyprland Rice Installer (Laptop-Optimized)
+# =============================================================================
+#  Usage:
+#    chmod +x install.sh
+#    ./install.sh [--skip-packages] [--no-restart] [--dry-run]
+# =============================================================================
+set -euo pipefail
+
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BACKUP_DIR="$HOME/.config/rice-backup-$(date +%Y-%m-%d_%H%M%S)"
+SKIP_PACKAGES=false
+NO_RESTART=false
+DRY_RUN=false
+
+for arg in "$@"; do
+    case "$arg" in
+        --skip-packages) SKIP_PACKAGES=true ;;
+        --no-restart)    NO_RESTART=true ;;
+        --dry-run)       DRY_RUN=true ;;
+        -h|--help)
+            echo "Usage: $0 [--skip-packages] [--no-restart] [--dry-run]"
+            exit 0
+            ;;
+        *)
+            echo "Unknown option: $arg" >&2
+            exit 1
+            ;;
+    esac
+done
+
+run() {
+    if [ "$DRY_RUN" = true ]; then
+        echo "[dry-run] $*"
+    else
+        "$@"
+    fi
+}
+
+echo "==> Arch + Hyprland Rice Installer"
+echo "    Source: $REPO_DIR"
+[ "$DRY_RUN" = true ] && echo "    Mode:   DRY RUN (no changes will be made)"
+
+if [ "$SKIP_PACKAGES" = false ]; then
+    if ! command -v pacman >/dev/null 2>&1; then
+        echo "ERROR: pacman not found. This installer targets Arch Linux (or use --skip-packages)." >&2
+        exit 1
+    fi
+
+    OFFICIAL_PKGS=(
+        # Core Wayland / Hyprland stack
+        hyprland xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
+        waybar swaync hyprlock hypridle hyprsunset awww
+        # Launcher, clipboard, screenshots & OCR
+        rofi rofi-emoji cliphist wl-clipboard grim slurp tesseract tesseract-data-eng
+        # Desktop apps & utilities
+        kitty thunar firefox yazi fastfetch pavucontrol brightnessctl playerctl
+        networkmanager network-manager-applet blueman power-profiles-daemon
+        pacman-contrib libnotify ffmpeg
+        # Theme & fonts
+        adw-gtk-theme breeze-icons ttf-jetbrains-mono-nerd noto-fonts-cjk
+        # Build & Python bindings for live Waybar Pac-Man GTK3 module
+        gcc pkgconf gtk3 python python-gobject python-cairo gtk-layer-shell python-pillow python-requests
+        # CLI quality-of-life tools
+        eza bat ripgrep fd fzf zoxide delta zsh zsh-syntax-highlighting zsh-autosuggestions
+    )
+
+    echo "==> Installing official repository packages..."
+    run sudo pacman -S --needed --noconfirm "${OFFICIAL_PKGS[@]}"
+
+    # Optional AUR packages (wlogout)
+    if command -v paru >/dev/null 2>&1; then
+        echo "==> Installing wlogout via paru..."
+        run paru -S --needed --noconfirm wlogout || echo "WARN: wlogout install skipped/failed."
+    elif command -v yay >/dev/null 2>&1; then
+        echo "==> Installing wlogout via yay..."
+        run yay -S --needed --noconfirm wlogout || echo "WARN: wlogout install skipped/failed."
+    else
+        echo "NOTE: No AUR helper (paru/yay) found. Install 'wlogout' manually if you want the power menu."
+    fi
+fi
+
+# Back up any existing config folders we are about to overwrite
+echo "==> Backing up existing configs to: $BACKUP_DIR"
+run mkdir -p "$BACKUP_DIR" "$HOME/.config" "$HOME/.local/bin" "$HOME/.local/share" "$HOME/Pictures/Screenshots" "$HOME/Pictures/wallpapers"
+
+for item in hypr waybar rofi swaync kitty wlogout fastfetch gtk-3.0 gtk-4.0; do
+    if [ -e "$HOME/.config/$item" ]; then
+        run cp -a "$HOME/.config/$item" "$BACKUP_DIR/"
+    fi
+done
+
+# Copy rice configs & bundled Theme Manager
+echo "==> Deploying .config files..."
+for d in hypr waybar rofi swaync kitty wlogout fastfetch gtk-3.0 gtk-4.0; do
+    if [ -d "$REPO_DIR/.config/$d" ]; then
+        run mkdir -p "$HOME/.config/$d"
+        run cp -a "$REPO_DIR/.config/$d/." "$HOME/.config/$d/"
+    fi
+done
+
+echo "==> Deploying Hypr Theme Manager..."
+run rm -rf "$HOME/.local/share/hypr-theme-manager"
+run cp -a "$REPO_DIR/.local/share/hypr-theme-manager" "$HOME/.local/share/"
+run cp -a "$REPO_DIR/.local/bin/hypr-theme-manager" "$REPO_DIR/.local/bin/hypr-theme-popup" "$HOME/.local/bin/"
+
+# Ensure scripts are executable
+echo "==> Setting executable permissions..."
+if [ "$DRY_RUN" = false ]; then
+    chmod +x \
+        "$HOME/.local/bin/hypr-theme-manager" \
+        "$HOME/.local/bin/hypr-theme-popup" \
+        "$HOME/.config/hypr/scripts/"*.sh \
+        "$HOME/.config/hypr/scripts/"*.py \
+        "$HOME/.config/waybar/scripts/"*.sh \
+        "$HOME/.config/waybar/scripts/"*.py \
+        "$HOME/.config/rofi/"*/*.sh 2>/dev/null || true
+fi
+
+# Compile the live GTK3 Waybar Pac-Man module
+echo "==> Compiling libwaybar_pacman.so..."
+if [ "$DRY_RUN" = false ]; then
+    gcc -shared -fPIC -O2 \
+        "$HOME/.config/waybar/scripts/waybar_pacman.c" \
+        -o "$HOME/.config/waybar/scripts/libwaybar_pacman.so" \
+        $(pkg-config --cflags --libs gtk+-3.0) -lm
+else
+    echo "[dry-run] gcc -shared -fPIC -O2 ~/.config/waybar/scripts/waybar_pacman.c -o ~/.config/waybar/scripts/libwaybar_pacman.so ..."
+fi
+
+# Configure GTK dark theme, icon/cursor hints & JetBrainsMono Nerd Font
+if command -v gsettings >/dev/null 2>&1; then
+    echo "==> Applying GTK dark theme and JetBrainsMono Nerd Font..."
+    run gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' || true
+    run gsettings set org.gnome.desktop.interface gtk-theme 'adw-gtk3-dark' || true
+    run gsettings set org.gnome.desktop.interface font-name 'JetBrainsMono Nerd Font 11' || true
+    run gsettings set org.gnome.desktop.interface monospace-font-name 'JetBrainsMono Nerd Font 11' || true
+fi
+
+# Restart Hyprland & Waybar if currently inside a Hyprland session
+if [ "$NO_RESTART" = false ] && [ "$DRY_RUN" = false ] && [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+    echo "==> Reloading Hyprland and restarting Waybar..."
+    hyprctl reload >/dev/null 2>&1 || true
+    rm -f "/run/user/$(id -u)/waybar-pacman.lock" "/run/user/$(id -u)/waybar-pacman.sock"
+    pkill -x waybar 2>/dev/null || true
+    sleep 0.3
+    GTK3_MODULES="$HOME/.config/waybar/scripts/libwaybar_pacman.so" setsid -f waybar >/dev/null 2>&1
+    pgrep -x hypridle >/dev/null 2>&1 || (command -v hypridle >/dev/null 2>&1 && setsid -f hypridle >/dev/null 2>&1) || true
+fi
+
+echo ""
+echo "============================================================================="
+echo "  Installation complete!"
+echo "============================================================================="
+echo "  Backup saved:   $BACKUP_DIR"
+echo "  Pac-Man config: ~/.config/waybar/pacman-last-stand.conf"
+echo "  Keybinds help:  Press Super + K after logging into Hyprland"
+echo "  Uninstall egg:  ~/.config/waybar/scripts/pacman-last-stand-uninstall.sh"
+echo ""
+echo "  Tip: Add your shell aliases & viins bindings to ~/.zshrc.local for"
+echo "  eza (ls/ll/lt), bat (cat), zsh-syntax-highlighting, and Kitty word jumps."
+echo "============================================================================="

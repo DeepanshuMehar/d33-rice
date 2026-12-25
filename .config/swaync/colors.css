@@ -1,0 +1,26 @@
+/* Managed by Hypr Theme Manager */
+@define-color glass-shell        rgba(14, 16, 20, 0.25);
+@define-color glass-card         rgba(14, 16, 20, 0.33);
+@define-color glass-surface      rgba(255, 255, 255, 0.07);
+@define-color glass-surface-alt  rgba(255, 255, 255, 0.12);
+@define-color glass-hover        rgba(255, 255, 255, 0.18);
+@define-color glass-border-top   rgba(255, 255, 255, 0.2);
+@define-color glass-border-side  rgba(255, 255, 255, 0.096);
+@define-color glass-border-bot   rgba(255, 255, 255, 0.052);
+@define-color text-primary       #eceff4;
+@define-color text-secondary     #eceff4;
+@define-color text-muted         #9ca6b5;
+@define-color text-disabled      #757f8e;
+@define-color accent             #78aaff;
+@define-color accent-soft        rgba(120, 170, 255, 0.28);
+@define-color accent-border      rgba(120, 170, 255, 0.65);
+@define-color accent-fg          #ffffff;
+@define-color low-bg             rgba(14, 16, 20, 0.21);
+@define-color critical-bg        rgba(64, 22, 28, 0.56);
+@define-color critical-border    rgba(242, 120, 116, 0.58);
+@define-color critical-fg        #ff9a96;
+@define-color critical-hover-bg  rgba(232, 103, 99, 0.26);
+@define-color switch-off-bg      rgba(255, 255, 255, 0.16);
+@define-color switch-knob        #ffffff;
+@define-color slider-trough      rgba(255, 255, 255, 0.16);
+@define-color mpris-overlay-bg   rgba(16, 20, 28, 0.48);

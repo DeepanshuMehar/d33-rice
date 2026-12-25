@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+export PYTHONPATH="$HOME/.local/share/hypr-theme-manager${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 -m hypr_theme_manager.main "$@"

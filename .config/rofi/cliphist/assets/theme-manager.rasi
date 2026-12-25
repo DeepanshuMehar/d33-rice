@@ -1,0 +1,66 @@
+/* Managed by Hypr Theme Manager — preserves original layout & sizing */
+window {
+    transparency:       "real";
+    border:             1px solid;
+    border-color:       @glass-border;
+    border-radius:      16px;
+    background-color:   @background;
+    background-image:   linear-gradient(180deg, #FFFFFF14, #FFFFFF04);
+}
+
+mainbox {
+    background-color:   transparent;
+    border:             0px solid;
+    padding:            8px;
+    spacing:            6px;
+}
+
+inputbar {
+    background-color:   @background-alt;
+    text-color:         @foreground;
+    border:             1px solid;
+    border-color:       @glass-border;
+    border-radius:      12px;
+    padding:            8px 12px;
+    spacing:            8px;
+}
+
+prompt {
+    background-color:   transparent;
+    text-color:         @foreground;
+    padding:            0px 4px 0px 0px;
+    border:             0px solid;
+}
+
+entry {
+    background-color:   transparent;
+    text-color:         @foreground;
+    placeholder-color:  @foreground-muted;
+    padding:            0px;
+}
+
+listview {
+    background-color:   transparent;
+    spacing:            3px;
+}
+
+element {
+    background-color:   transparent;
+    text-color:         @foreground;
+    border:             1px solid;
+    border-color:       transparent;
+    border-radius:      12px;
+    padding:            7px 10px;
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color:   transparent;
+    text-color:         @foreground;
+}
+
+element selected.normal {
+    background-color:   @selected;
+    border-color:       @selected-border;
+    text-color:         @foreground;
+}

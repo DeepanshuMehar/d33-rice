@@ -1,0 +1,201 @@
+@import 'colors.css';
+
+* {
+    font-family: "JetBrainsMono Nerd Font", "Inter", "Geist", "Adwaita Sans", "Noto Sans", sans-serif;
+    font-size: 12.5px;
+    font-weight: 500;
+    border: none;
+    box-shadow: none;
+    text-shadow: none;
+    background-image: none;
+    padding: 0;
+    margin: 0;
+}
+
+window#waybar {
+    background: transparent;
+}
+
+@keyframes glass-border-spin {
+    0% {
+        border-top-color:    rgba(210, 228, 255, 0.32);
+        border-right-color:  rgba(255, 255, 255, 0.09);
+        border-bottom-color: rgba(190, 210, 240, 0.06);
+        border-left-color:   rgba(255, 255, 255, 0.14);
+    }
+    25% {
+        border-top-color:    rgba(255, 255, 255, 0.14);
+        border-right-color:  rgba(210, 228, 255, 0.32);
+        border-bottom-color: rgba(255, 255, 255, 0.09);
+        border-left-color:   rgba(190, 210, 240, 0.06);
+    }
+    50% {
+        border-top-color:    rgba(190, 210, 240, 0.06);
+        border-right-color:  rgba(255, 255, 255, 0.14);
+        border-bottom-color: rgba(210, 228, 255, 0.32);
+        border-left-color:   rgba(255, 255, 255, 0.09);
+    }
+    75% {
+        border-top-color:    rgba(255, 255, 255, 0.09);
+        border-right-color:  rgba(190, 210, 240, 0.06);
+        border-bottom-color: rgba(255, 255, 255, 0.14);
+        border-left-color:   rgba(210, 228, 255, 0.32);
+    }
+    100% {
+        border-top-color:    rgba(210, 228, 255, 0.32);
+        border-right-color:  rgba(255, 255, 255, 0.09);
+        border-bottom-color: rgba(190, 210, 240, 0.06);
+        border-left-color:   rgba(255, 255, 255, 0.14);
+    }
+}
+
+.modules-left,
+.modules-right,
+#mpris {
+    background-color: @glass-bg;
+    background-image: none;
+    border: 2px solid @glass-border-side;
+    border-top-color: @glass-border-top;
+    border-bottom-color: @glass-border-bot;
+    border-radius: 16px;
+    animation: glass-border-spin 6s linear infinite;
+}
+
+.modules-left {
+    margin: 4px 0 0 8px;
+    padding: 0 8px;
+}
+
+.modules-right {
+    margin: 4px 8px 0 0;
+    padding: 0 8px;
+}
+
+#mpris {
+    margin-top: 4px;
+    padding: 0 16px;
+    color: @fg;
+    transition: background-color 140ms ease-out, color 140ms ease-out;
+}
+
+#custom-arch,
+#workspaces,
+#custom-cpu,
+#custom-updates,
+#custom-swaync,
+#tray,
+#network,
+#bluetooth,
+#custom-nightmode,
+#backlight,
+#pulseaudio,
+#battery,
+#custom-weather,
+#clock,
+#custom-wlogout {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    color: @fg;
+    padding: 0 9px;
+    margin: 3px 2px;
+    border-radius: 12px;
+    transition: background-color 140ms ease-out, color 140ms ease-out;
+}
+
+#custom-arch {
+    padding: 0 10px 0 4px;
+    background-image: url("icons/pacman.svg");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 20px 20px;
+    min-width: 24px;
+}
+
+#custom-wlogout {
+    padding: 0 2px 0 10px;
+}
+
+#tray {
+    padding: 0 6px;
+}
+
+#tray > .passive {
+    -gtk-icon-effect: dim;
+}
+
+#tray > .needs-attention {
+    -gtk-icon-effect: highlight;
+}
+
+#custom-arch:hover,
+#custom-updates:hover,
+#custom-swaync:hover,
+#network:hover,
+#bluetooth:hover,
+#pulseaudio:hover,
+#clock:hover,
+#custom-wlogout:hover,
+#mpris:hover {
+    background-color: @glass-hover;
+    color: @fg-hover;
+}
+
+#workspaces {
+    padding: 0 4px;
+    margin: 3px 4px;
+}
+
+#workspaces button {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    color: @fg-muted;
+    padding: 0 7px;
+    margin: 2px 2px;
+    min-height: 22px;
+    min-width: 22px;
+    border-radius: 12px;
+    transition: background-color 140ms ease-out, color 140ms ease-out;
+}
+
+#workspaces button:hover {
+    background-color: @glass-hover;
+    color: @fg-hover;
+}
+
+#workspaces button.active {
+    background-color: @glass-active;
+    color: @fg-hover;
+    padding: 0 11px;
+}
+
+#pulseaudio.muted {
+    color: @state-muted;
+}
+
+#battery.warning {
+    color: @state-warning;
+}
+
+#battery.critical {
+    color: @state-critical;
+}
+
+#mpris.paused {
+    color: @fg-muted;
+}
+
+tooltip {
+    background-color: @tooltip-bg;
+    border: 1px solid @tooltip-border;
+    border-top-color: @glass-border-top;
+    border-radius: 14px;
+}
+
+tooltip label {
+    color: @tooltip-fg;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 10px;
+}

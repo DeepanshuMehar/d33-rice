@@ -1,0 +1,220 @@
+{
+  "position": "top",
+  "gtk-layer-shell": true,
+  "exclusive": true,
+  "height": 40,
+  "margin-top": 2,
+
+  "custom/arch": {
+     "format": "   ",
+     "on-click": "~/.config/waybar/scripts/pacman-anim.sh",
+     "tooltip-format": "Click Pac-Man!"
+  },
+
+  "custom/updates": {
+    "exec": "checkupdates | wc -l",
+    "interval": 620,
+    "format": "󰏖 {}",
+    "tooltip-format": "{} updates available"
+  },
+
+  "custom/wlogout": {
+    "format": "   ",
+    "on-click": "pkill -x wlogout || wlogout",
+    "tooltip": true,
+    "tooltip-format": "wlogout"
+  },
+
+  "custom/cpu": {
+    "exec": "sh -c 'u=$(top -bn1 | awk \"/Cpu\\(s\\)/{printf \\\"%.0f%%\\\", \\$2+\\$4}\"); t=$(for z in /sys/class/thermal/thermal_zone*; do [ \"$(cat \"$z/type\" 2>/dev/null)\" = \"x86_pkg_temp\" ] && awk \"{printf \\\"%.0f°C\\\", \\$1/1000}\" \"$z/temp\" && break; done); echo \"$t   $u\"'",
+    "interval": 3,
+    "format": "{}"
+  },
+
+  "hyprland/workspaces": {
+    "format": "{windows}",
+    "format-window-separator": " ",
+    "window-rewrite-default": "",
+    "window-rewrite": {
+      "class<kitty>": "",
+      "class<firefox>": "󰈹",
+      "class<chromium>": "",
+      "class<thunar>": "󰉋",
+      "class<.*code.*>": "󰨞",
+      "class<antigravity>": "󰚩",
+      "class<spotify>": "",
+      "class<discord>": "",
+      "class<mpv>": "",
+      "class<pavucontrol>": "󰕾"
+    },
+    "persistent-workspaces": {
+      "*": 3
+    }
+  },
+
+  "custom/weather": {
+    "tooltip": true,
+    "format": "{}",
+    "interval": 3600,
+    "exec": "~/.config/waybar/scripts/waybar-wttr.py",
+    "return-type": "json"
+  },
+
+  "custom/swaync": {
+    "format": "{icon}{text}",
+    "format-icons": {
+        "notification": "󰂚 ",
+        "none": "󰂜 ",
+        "dnd-notification": "󰂛 ",
+        "dnd-none": "󰂛 ",
+        "inhibited-notification": "󰂚 ",
+        "inhibited-none": "󰂜 "
+    },
+    "return-type": "json",
+    "exec-if": "which swaync-client",
+    "exec": "swaync-client -swb",
+    "on-click": "swaync-client -t -sw",
+    "on-click-right": "swaync-client -d -sw",
+    "on-click-middle": "swaync-client -C -sw",
+    "tooltip": true,
+    "escape": true
+  },
+
+  "custom/wallpaper-changer": {
+    "format": "󰸉",
+    "on-click": "~/.config/waybar/scripts/wallpaper-change.sh",
+    "tooltip": true,
+    "tooltip-format": "Click to change wallpaper"
+  },
+
+  "mpris": {
+    "format": "{status_icon} {artist} - {title}",
+    "format-paused": "{status_icon} {title}",
+    "dynamic-order": ["title", "artist", "album", "position", "length"],
+    "max-length": 35,
+    "tooltip": true,
+    "tooltip-format": "[{status}] {title} by {artist} ({album}) [{position} of {length}]",
+    "status-icons": {
+      "playing": "",
+      "paused": ""
+    },
+    "ignored-players": ["mpv", "vlc"]
+  },
+
+  "modules-left": [
+    "custom/arch",
+    "hyprland/workspaces",
+    "custom/cpu",
+    "custom/updates",
+    "custom/swaync",
+    "tray"
+  ],
+
+  "tray": {
+    "icon-size": 16,
+    "spacing": 8,
+    "show-passive-items": true
+  },
+
+  "modules-center": [
+    "mpris"
+  ],
+
+  "custom/nightmode": {
+    "exec": "~/.config/waybar/scripts/night-mode.sh",
+    "return-type": "json",
+    "signal": 9,
+    "interval": 5,
+    "on-click": "~/.config/waybar/scripts/night-mode.sh toggle",
+    "on-click-right": "~/.config/waybar/scripts/night-mode.sh cycle"
+  },
+
+  "modules-right": [
+    "network",
+    "bluetooth",
+    "custom/nightmode",
+    "backlight",
+    "pulseaudio",
+    "battery",
+    "custom/weather",
+    "clock",
+    "custom/wlogout"
+  ],
+
+  "bluetooth": {
+    "format": "",
+    "format-connected": "󰂱",
+    "format-disabled": "󰂲",
+    "tooltip-format": "{controller_alias}\t{controller_address}\n{num_connections} connected",
+    "tooltip-format-connected": "{controller_alias}\n{device_enumerate}",
+    "tooltip-format-enumerate-connected": "{device_alias} ({device_battery_percentage}%)",
+    "on-click": "blueman-manager"
+  },
+
+  "clock": {
+    "format": "󰥔 {:%H:%M}",
+    "tooltip-format": "<big>{:%A, %d %B %Y — %H:%M:%S}</big>\n<span font_size='12pt'><tt>{calendar}</tt></span>",
+    "actions": {
+      "on-scroll-up": "shift_up",
+      "on-scroll-down": "shift_down"
+    },
+    "calendar": {
+        "mode": "month",
+        "mode-mon-col": 2,
+        "weeks-pos": "left",
+        "format": {
+            "months":   "<span color='#cdd6f4' font_size='8pt'><b>{}</b></span>",
+            "days":     "<span color='#aeb4cd' font_size='8pt'>{}</span>",
+            "weeks":    "<span color='#4f4f4f' font_size='8pt'><b>W{}</b></span>",
+            "weekdays": "<span color='#83b2ff' font_size='8pt'><b>{}</b></span>",
+            "today":    "<span color='#ff4d4d' font_size='8pt'><b><u>{}</u></b></span>"
+        }
+    }
+  },
+
+  "pulseaudio": {
+    "format": " {volume}%",
+    "format-muted": " muted",
+    "on-scroll-up": "pactl set-sink-volume @DEFAULT_SINK@ +5%",
+    "on-scroll-down": "pactl set-sink-volume @DEFAULT_SINK@ -5%",
+    "on-click": "pavucontrol",
+    "on-click-right": "pactl set-sink-mute @DEFAULT_SINK@ toggle"
+  },
+
+  "network": {
+    "format-wifi": "󰤢",
+    "format-ethernet": "󰈀 {ipaddr}",
+    "format-linked": "󰈀 {ifname} {No IP}",
+    "format-disconnected": "",
+    "tooltip-format": "{essid} ({signalStrength}%)\n{ifname} via {gwaddr}\nIP: {ipaddr}",
+    "on-click": "~/.config/waybar/scripts/wifi-menu.sh"
+  },
+
+  "backlight": {
+    "device": "intel_backlight",
+    "format": " {percent}%",
+    "tooltip": false,
+    "on-scroll-up": "brightnessctl set +2%",
+    "on-scroll-down": "brightnessctl set 2%-",
+  },
+
+  "battery": {
+    "format": "{icon}{capacity}%",
+    "format-charging": "󱐋 {capacity}%",
+    "format-full": " 100%",
+    "on-click": "~/.config/waybar/scripts/power-profile.sh",
+    "tooltip-format": "{timeTo}\nClick to cycle Power Profile",
+    "format-icons": [
+      " ",
+      " ",
+      " ",
+      " ",
+      " "
+    ],
+    "states": {
+      "good": 85,
+      "warning": 30,
+      "critical": 15
+    }
+  }
+}

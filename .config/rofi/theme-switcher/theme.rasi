@@ -1,0 +1,85 @@
+/** Minimal Optical Glass — Centered Theme Effect Popup **/
+
+configuration {
+    show-icons:                  false;
+}
+
+* {
+    font:                        "Adwaita Sans 11";
+    background-color:            transparent;
+    text-color:                  #ECEFF4FF;
+}
+
+window {
+    transparency:                "real";
+    location:                    center;
+    anchor:                      center;
+    fullscreen:                  false;
+    width:                       380px;
+    border:                      1px solid;
+    border-color:                #FFFFFF24;
+    border-radius:               16px;
+    background-color:            #0E101455;
+    cursor:                      "default";
+}
+
+mainbox {
+    spacing:                     6px;
+    padding:                     10px;
+    background-color:            transparent;
+    children:                    [ "inputbar", "listview" ];
+}
+
+inputbar {
+    spacing:                     8px;
+    padding:                     8px 12px;
+    border:                      1px solid;
+    border-color:                #FFFFFF1A;
+    border-radius:               11px;
+    background-color:            #FFFFFF12;
+    children:                    [ "prompt", "entry" ];
+}
+
+prompt {
+    text-color:                  #9CA6B5FF;
+}
+
+entry {
+    placeholder:                 "Switch theme effect...";
+    placeholder-color:           #808A99FF;
+}
+
+listview {
+    columns:                     1;
+    lines:                       9;
+    dynamic:                     true;
+    scrollbar:                   false;
+    fixed-height:                false;
+    spacing:                     3px;
+    padding:                     2px 0px;
+}
+
+element {
+    padding:                     8px 12px;
+    border:                      1px solid;
+    border-color:                transparent;
+    border-radius:               10px;
+    cursor:                      pointer;
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color:            transparent;
+    text-color:                  #ECEFF4FF;
+}
+
+element selected.normal {
+    background-color:            #FFFFFF1E;
+    border-color:                #FFFFFF36;
+    text-color:                  #FFFFFFFF;
+}
+
+element-text {
+    vertical-align:              0.5;
+    horizontal-align:            0.0;
+}

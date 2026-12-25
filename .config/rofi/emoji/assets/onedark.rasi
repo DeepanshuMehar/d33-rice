@@ -1,0 +1,12 @@
+/* Managed by Hypr Theme Manager */
+* {
+    background:       #0E101440;
+    background-alt:   #FFFFFF14;
+    foreground:       #eceff4FF;
+    foreground-muted: #9ca6b5FF;
+    selected:         #78AAFF47;
+    selected-border:  #78AAFF80;
+    glass-border:     #FFFFFF33;
+    active:           #98C379FF;
+    urgent:           #E86763FF;
+}

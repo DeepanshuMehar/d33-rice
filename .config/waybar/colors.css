@@ -1,0 +1,16 @@
+/* Managed by Hypr Theme Manager */
+@define-color glass-bg           rgba(14, 16, 20, 0.25);
+@define-color glass-hover        rgba(255, 255, 255, 0.08);
+@define-color glass-active       rgba(255, 255, 255, 0.14);
+@define-color glass-border-top   rgba(255, 255, 255, 0.2);
+@define-color glass-border-side  rgba(255, 255, 255, 0.096);
+@define-color glass-border-bot   rgba(255, 255, 255, 0.052);
+@define-color fg                 #eceff4;
+@define-color fg-muted           #9ca6b5;
+@define-color fg-hover           #ffffff;
+@define-color state-muted        #d97a78;
+@define-color state-warning      #d9bf82;
+@define-color state-critical     #e06c6a;
+@define-color tooltip-bg         rgba(14, 16, 20, 0.68);
+@define-color tooltip-fg         #eceff4;
+@define-color tooltip-border     rgba(255, 255, 255, 0.096);
