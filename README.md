@@ -1,4 +1,4 @@
-# d33-rice — Arch Linux + Hyprland Rice (Laptop Edition)
+# d33-rice — Hyprland Rice
 
 A clean, lightweight, portable **Hyprland v0.55+ Lua** desktop setup built for laptops with integrated graphics. No Electron bars, no heavy background scripts, no hardcoded usernames—just crisp liquid-glass Waybar pills, adaptive wallpaper theming, a frosted-glass Rofi suite, a built-in Theme Manager, and a live GTK3 **Pac-Man "The Last Stand"** Waybar Easter egg.
 
