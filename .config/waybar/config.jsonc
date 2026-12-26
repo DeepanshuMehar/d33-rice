@@ -135,6 +135,7 @@
     "custom/nightmode",
     "backlight",
     "pulseaudio",
+    "pulseaudio#mic",
     "battery",
     "custom/weather",
     "clock",
@@ -179,6 +180,17 @@
     "on-scroll-down": "pactl set-sink-volume @DEFAULT_SINK@ -5%",
     "on-click": "pavucontrol",
     "on-click-right": "pactl set-sink-mute @DEFAULT_SINK@ toggle"
+  },
+
+  "pulseaudio#mic": {
+    "format": "{format_source}",
+    "format-source": "󰍬",
+    "format-source-muted": "<span color='#d97a78'>󰍭</span>",
+    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
+    "on-click-right": "pavucontrol -t 4",
+    "on-scroll-up": "wpctl set-volume -l 1 @DEFAULT_AUDIO_SOURCE@ 5%+",
+    "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%-",
+    "tooltip-format": "Mic: {source_volume}%\nLeft-click: Mute/Unmute  •  Scroll: Volume  •  Right-click: Settings"
   },
 
   "network": {
