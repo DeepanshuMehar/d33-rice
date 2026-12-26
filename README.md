@@ -14,6 +14,8 @@ A Lua-based Hyprland setup for Arch Linux laptops with integrated graphics. Thre
 
 ![Pac-Man: The Last Stand animation on Waybar](screenshots/pacman-last-stand.gif)
 
+[Watch Pac-Man demo (60 FPS)](screenshots/pacman-last-stand-60fps.mp4)
+
 <details>
 <summary>More screenshots</summary>
 
