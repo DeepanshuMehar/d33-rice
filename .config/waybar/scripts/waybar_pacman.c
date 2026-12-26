@@ -187,7 +187,7 @@ static void ensure_nobg_provider(void) {
         return;
     nobg_provider = gtk_css_provider_new();
     const char *css =
-        ".pacman-nobg, .pacman-nobg * {"
+        ".pacman-nobg {"
         "  background: transparent;"
         "  background-color: transparent;"
         "  background-image: none;"
@@ -205,7 +205,15 @@ static void ensure_nobg_provider(void) {
     }
 }
 
-static void toggle_nobg_recursive(GtkWidget *w, gboolean add) {
+static void toggle_nobg_recursive(GtkWidget *w, gboolean add, gboolean skip_mpris) {
+    if (skip_mpris) {
+        const char *wname = gtk_widget_get_name(w);
+        if (wname && strcmp(wname, "mpris") == 0)
+            return;
+        GtkStyleContext *wsc = gtk_widget_get_style_context(w);
+        if (wsc && gtk_style_context_has_class(wsc, "modules-center"))
+            return;
+    }
     GtkStyleContext *sc = gtk_widget_get_style_context(w);
     if (sc) {
         if (add)
@@ -216,11 +224,13 @@ static void toggle_nobg_recursive(GtkWidget *w, gboolean add) {
     if (GTK_IS_CONTAINER(w)) {
         GList *children = gtk_container_get_children(GTK_CONTAINER(w));
         for (GList *l = children; l != NULL; l = l->next) {
-            toggle_nobg_recursive(GTK_WIDGET(l->data), add);
+            toggle_nobg_recursive(GTK_WIDGET(l->data), add, skip_mpris);
         }
         g_list_free(children);
     }
 }
+
+static gboolean bar_nobg_active = FALSE;
 
 /* Render a single live GTK widget directly into an offscreen Cairo PNG (transparent background, no pill box) */
 static gboolean capture_widget_png(GtkWidget *w, int idx) {
@@ -230,7 +240,7 @@ static gboolean capture_widget_png(GtkWidget *w, int idx) {
         return FALSE;
 
     ensure_nobg_provider();
-    toggle_nobg_recursive(w, TRUE);
+    toggle_nobg_recursive(w, TRUE, FALSE);
 
     int scale = 2; /* Crisp HiDPI rendering on 1.2x scaled display */
     cairo_surface_t *surf = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, a.width * scale, a.height * scale);
@@ -248,7 +258,18 @@ static gboolean capture_widget_png(GtkWidget *w, int idx) {
     st->active = prev_active;
     st->hidden = prev_hidden;
 
-    toggle_nobg_recursive(w, FALSE);
+    if (!bar_nobg_active) {
+        toggle_nobg_recursive(w, FALSE, FALSE);
+    } else {
+        const char *wname = gtk_widget_get_name(w);
+        if (wname && strcmp(wname, "mpris") == 0) {
+            toggle_nobg_recursive(w, FALSE, FALSE);
+        } else {
+            GtkStyleContext *sc = gtk_widget_get_style_context(w);
+            if (sc && gtk_style_context_has_class(sc, "modules-center"))
+                toggle_nobg_recursive(w, FALSE, FALSE);
+        }
+    }
 
     char path[256];
     snprintf(path, sizeof(path), "%s/waybar-mod-%d.png", g_get_user_runtime_dir(), idx);
@@ -315,12 +336,21 @@ static void handle_command(int client_fd, const char *cmd) {
             st->hidden = FALSE;
             gtk_widget_queue_draw(w);
         }
+    } else if (strncmp(cmd, "SHOW_BG", 7) == 0) {
+        clip_active = FALSE;
+        clip_left_x = 0.0;
+        clip_right_x = -1.0;
+        if (top && bar_nobg_active) {
+            toggle_nobg_recursive(top, FALSE, FALSE);
+            bar_nobg_active = FALSE;
+            gtk_widget_queue_draw(top);
+        }
     } else if (strncmp(cmd, "POPIN ", 6) == 0) {
         double elapsed = atof(cmd + 6);
         for (guint i = 0; i < mods->len; i++) {
             GtkWidget *w = GTK_WIDGET(g_ptr_array_index(mods, i));
             ModState *st = ensure_mod_state(w);
-            double delay = (double)i * 0.018;
+            double delay = (double)i * 0.008;
             double t = elapsed - delay;
             if (t <= 0.0) {
                 st->active = TRUE;
@@ -344,6 +374,13 @@ static void handle_command(int client_fd, const char *cmd) {
         clip_right_x = -1.0;
         if (top)
             gtk_widget_queue_draw(top);
+    } else if (strncmp(cmd, "NOBG_ALL", 8) == 0) {
+        if (top) {
+            ensure_nobg_provider();
+            toggle_nobg_recursive(top, TRUE, TRUE);
+            bar_nobg_active = TRUE;
+            gtk_widget_queue_draw(top);
+        }
     } else if (strncmp(cmd, "UNCLIP ", 7) == 0) {
         double right_w = atof(cmd + 7);
         clip_active = TRUE;
@@ -355,6 +392,10 @@ static void handle_command(int client_fd, const char *cmd) {
         clip_active = FALSE;
         clip_left_x = 0.0;
         clip_right_x = -1.0;
+        if (top && bar_nobg_active) {
+            toggle_nobg_recursive(top, FALSE, FALSE);
+            bar_nobg_active = FALSE;
+        }
         for (guint i = 0; i < mods->len; i++) {
             GtkWidget *w = GTK_WIDGET(g_ptr_array_index(mods, i));
             ModState *st = ensure_mod_state(w);

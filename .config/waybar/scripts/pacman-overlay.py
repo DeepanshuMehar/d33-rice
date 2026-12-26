@@ -271,7 +271,7 @@ class LastStandOverlay(Gtk.Window):
         self.t_boss_end = 5.62
         self.t_counter_end = 6.87
         self.t_wrap_end = 8.15
-        self.t_total = max(self.t_wrap_end + float(cfg["restore_duration"]), float(cfg["duration"]))
+        self.t_total = self.t_wrap_end + min(0.35, float(cfg["restore_duration"]))
 
         # Window setup
         self.set_app_paintable(True)
@@ -298,6 +298,9 @@ class LastStandOverlay(Gtk.Window):
 
         self.connect("key-press-event", self.on_key_press)
         self.connect("realize", self.on_realize)
+
+        # Completely remove Waybar pill containers/borders the instant animation starts
+        self.client.send("NOBG_ALL")
 
         # Hide the original static Pac-Man module immediately so overlay takes over seamlessly
         if self.mods:
@@ -629,7 +632,7 @@ class LastStandOverlay(Gtk.Window):
             self.pac_mouth = 0.08 + 0.48 * (0.5 + 0.5 * math.sin(t * 6.5 * 2.0 * math.pi))
             self.client.send(f"CLIP {self.screen_w:.1f}")
 
-        # PHASE 7: RESTORATION — 250ms left-to-right background expansion + spring pop-in
+        # PHASE 7: RESTORATION — instant background restore + crisp spring pop-in
         elif t < self.t_total:
             self.pac_x = self.start_x + self.screen_w
             self.pac_y = self.base_y
@@ -637,10 +640,10 @@ class LastStandOverlay(Gtk.Window):
             self.pac_scale = 1.0
             self.pac_glow = 0.0
             pop_elapsed = t - self.t_wrap_end
-            unclip_p = ease_out_cubic(clamp(pop_elapsed / 0.25, 0.0, 1.0))
-            self.client.send(f"UNCLIP {self.screen_w * unclip_p:.1f}")
+            if not self.popin_started:
+                self.client.send("SHOW_BG")
+                self.popin_started = True
             self.client.send(f"POPIN {pop_elapsed:.3f}")
-            self.popin_started = True
 
         else:
             self.finish()

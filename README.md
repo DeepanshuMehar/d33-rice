@@ -12,6 +12,8 @@ A Lua-based Hyprland setup for Arch Linux laptops with integrated graphics. Thre
 
 **Try the yellow icon.** Click Pac-Man on the left of Waybar to start *The Last Stand*. The widgets scatter, get pulled into orbit and disappear until only the power button remains. It fights back. Press `Esc` to cancel.
 
+![Pac-Man: The Last Stand animation on Waybar](screenshots/pacman-last-stand.gif)
+
 <details>
 <summary>More screenshots</summary>
 
