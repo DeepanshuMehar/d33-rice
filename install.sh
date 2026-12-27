@@ -56,7 +56,7 @@ if [ "$SKIP_PACKAGES" = false ]; then
         rofi rofi-emoji cliphist wl-clipboard grim slurp tesseract tesseract-data-eng
         # Desktop apps & utilities
         kitty thunar firefox yazi fastfetch pavucontrol brightnessctl playerctl
-        networkmanager network-manager-applet blueman power-profiles-daemon
+        networkmanager network-manager-applet blueman power-profiles-daemon ananicy-cpp
         pacman-contrib libnotify ffmpeg
         # Theme & fonts
         adw-gtk-theme breeze-icons ttf-jetbrains-mono-nerd noto-fonts-cjk
@@ -69,15 +69,21 @@ if [ "$SKIP_PACKAGES" = false ]; then
     echo "==> Installing official repository packages..."
     run sudo pacman -S --needed --noconfirm "${OFFICIAL_PKGS[@]}"
 
-    # Optional AUR packages (wlogout)
+    # Optional AUR packages (wlogout, cachyos-ananicy-rules)
     if command -v paru >/dev/null 2>&1; then
-        echo "==> Installing wlogout via paru..."
-        run paru -S --needed --noconfirm wlogout || echo "WARN: wlogout install skipped/failed."
+        echo "==> Installing wlogout and cachyos-ananicy-rules via paru..."
+        run paru -S --needed --noconfirm wlogout cachyos-ananicy-rules || echo "WARN: optional AUR install skipped/failed."
     elif command -v yay >/dev/null 2>&1; then
-        echo "==> Installing wlogout via yay..."
-        run yay -S --needed --noconfirm wlogout || echo "WARN: wlogout install skipped/failed."
+        echo "==> Installing wlogout and cachyos-ananicy-rules via yay..."
+        run yay -S --needed --noconfirm wlogout cachyos-ananicy-rules || echo "WARN: optional AUR install skipped/failed."
     else
-        echo "NOTE: No AUR helper (paru/yay) found. Install 'wlogout' manually if you want the power menu."
+        echo "NOTE: No AUR helper (paru/yay) found. Install 'wlogout' and 'cachyos-ananicy-rules' manually if desired."
+    fi
+
+    # Enable ananicy-cpp automatic process priority tuning (does not touch /etc/ananicy.d overrides)
+    if systemctl list-unit-files ananicy-cpp.service >/dev/null 2>&1; then
+        echo "==> Enabling ananicy-cpp service..."
+        run sudo systemctl enable --now ananicy-cpp || echo "WARN: could not enable ananicy-cpp."
     fi
 fi
 

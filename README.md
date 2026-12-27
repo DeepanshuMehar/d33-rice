@@ -59,7 +59,7 @@ Log out and select **Hyprland** at the login screen. Firefox opens on workspace 
 
 - **Wallpaper** · Press `Super + W` to pick an image or `Super + Shift + W` for a random one. The active window border picks up an accent from the wallpaper. Waybar switches between black and white text for contrast.
 - **Themes** · Press `Super + Alt + T` to manage presets for Hyprland, Waybar, Rofi, SwayNC and wlogout. Use `Super + Shift + T` to switch presets from Rofi.
-- **Waybar** · The three glass panels show workspace app icons, MPRIS playback controls and a system tray. Click the network or Bluetooth indicator to open its menu.
+- **Waybar** · The three glass panels show workspace app icons, MPRIS playback controls and a system tray. Clicking **Wi-Fi**, **Bluetooth**, **Volume**, **Mic** (right-click) or **Weather** opens a Rofi dropdown anchored directly below that icon. All dropdowns inherit the active Theme Manager palette via `~/.config/rofi/theme-switcher/theme.rasi`.
 - **The Last Stand** · The native GTK3 module `libwaybar_pacman.so` animates live widgets without taking screenshots or restarting Waybar. Adjust it in `~/.config/waybar/pacman-last-stand.conf`.
 
 ## Laptop controls
@@ -67,9 +67,14 @@ Log out and select **Hyprland** at the login screen. Firefox opens on workspace 
 | Control | What it does |
 | --- | --- |
 | Click the battery percentage | Cycle through the profiles available from `power-profiles-daemon`. |
+| Click **`hyprpower`** (or `Super + F11`) | Toggle performance mode and disable Hyprland blur, shadows and animations. The icon turns red when active. |
+| Left-click / right-click **Weather** | Open today's details (left) or a 7-day Open-Meteo forecast (right) for your current location. |
+| Left-click / right-click **Volume** | Open the audio dropdown (presets + sink switching) or toggle mute. Right-click **Mic** for input controls. |
 | Left-click the sun or moon | Toggle night light with `hyprsunset`. |
 | Right-click the sun or moon | Cycle through 6500 K, 4800 K and 3800 K. |
-| CPU indicator | Show usage and package temperature from the `x86_pkg_temp` thermal zone. |
+| CPU indicator | Show usage and hotspot temperature (`max` of `coretemp`, falling back to `x86_pkg_temp`). |
+
+**Process prioritization.** The installer includes `ananicy-cpp` with `cachyos-ananicy-rules` (optional AUR package) to tune `nice`, `ionice` and `oom_score_adj` automatically — prioritizing Hyprland, PipeWire, Kitty and active UI while keeping background work from starving the desktop. It does not conflict with `power-profiles-daemon` or `thermald`.
 
 **Idle timers** run from the last input. The screen dims after 12 minutes, locks after 15, turns off after 17 and the laptop suspends after 30. Adjust these defaults in [the Hyprland configuration folder](.config/hypr/).
 
@@ -121,6 +126,7 @@ Blur is limited to desktop UI layers. Regular application windows have blur disa
 | `Super + T` | Extract text from a region with Tesseract and copy it |
 | `Super + Alt + R` | Reload Waybar and SwayNC |
 | `Super + Ctrl + B` | Toggle Waybar visibility |
+| `Super + F11` | Toggle `hyprpower` performance mode |
 | `Super + M` | Exit Hyprland |
 
 </details>
@@ -138,7 +144,7 @@ One snapshot on a **Dell Latitude 3410** with an Intel Core i5-10310U, Intel UHD
 | awww-daemon | 2.0 MB |
 | **Sum of these five processes** | **210.7 MB** |
 
-RSS includes shared pages, so adding the numbers can count some memory more than once. This snapshot excludes Firefox, hypridle, other session services and the rest of the OS. The optional Cloudflare WARP tray process measured 98.7 MB separately.
+RSS includes shared pages, so adding the numbers can count some memory more than once. This snapshot excludes Firefox, hypridle, other session services and the rest of the OS. Separately, `ananicy-cpp` measured ~13.3 MB RSS and the optional Cloudflare WARP tray process measured 98.7 MB.
 
 To inspect the same process names on your machine, run the following in a Hyprland session. The RSS column is in KiB.
 
