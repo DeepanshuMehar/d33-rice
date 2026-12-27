@@ -20,6 +20,7 @@ import popup_pos  # noqa: E402
 
 THEME = popup_pos.DEFAULT_THEME
 CACHE_PATH = popup_pos.RUNTIME_DIR / "weather-cache.json"
+WEEK_CACHE_PATH = popup_pos.RUNTIME_DIR / "weather-week-cache.json"
 
 WTTR_ICONS = {
     '113': '󰖙', '116': '󰖕', '119': '󰖐', '122': '󰖐',
@@ -119,13 +120,25 @@ def show_week() -> None:
         show_rofi("weather-week", "󰖕 7-Day Forecast", ["Location coordinates unavailable."], width=400, height=150)
         return
 
-    url = (
-        f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
-        "&daily=weather_code,temperature_2m_max,temperature_2m_min,"
-        "precipitation_probability_max,uv_index_max,wind_speed_10m_max,sunrise,sunset"
-        "&timezone=auto&forecast_days=7"
-    )
-    data = requests.get(url, timeout=8).json()
+    import time
+    data = None
+    try:
+        if WEEK_CACHE_PATH.exists() and (time.time() - WEEK_CACHE_PATH.stat().st_mtime) < 1800:
+            data = json.loads(WEEK_CACHE_PATH.read_text())
+    except Exception:
+        data = None
+    if data is None:
+        url = (
+            f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
+            "&daily=weather_code,temperature_2m_max,temperature_2m_min,"
+            "precipitation_probability_max,uv_index_max,wind_speed_10m_max,sunrise,sunset"
+            "&timezone=auto&forecast_days=7"
+        )
+        data = requests.get(url, timeout=8).json()
+        try:
+            WEEK_CACHE_PATH.write_text(json.dumps(data))
+        except Exception:
+            pass
     d = data["daily"]
     lines = [
         f"󰖕  {city} — 7-Day Advanced Forecast",

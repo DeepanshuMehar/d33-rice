@@ -211,7 +211,7 @@ def generate_hyprland(profile: ThemeProfile, sysinfo: SystemInfo) -> list[Planne
     if active_rofi_styles:
         rofi_blur = "true" if any(s.blur_strength > 0.05 for s in active_rofi_styles) else "false"
         lines.append(
-            f'hl.layer_rule({{ name = "tm-rofi", match = {{ namespace = "^rofi$" }}, blur = {rofi_blur}, ignore_alpha = 0.10, animation = "slidefade" }})'
+            f'hl.layer_rule({{ name = "tm-rofi", match = {{ namespace = "^rofi$" }}, blur = {rofi_blur}, ignore_alpha = 0.10, animation = "slide top" }})'
         )
 
     # SwayNC layer rules

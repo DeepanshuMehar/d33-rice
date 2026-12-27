@@ -28,7 +28,7 @@ hl.config({
 })
 
 hl.layer_rule({ name = "tm-waybar", match = { namespace = "^waybar$" }, blur = true, ignore_alpha = 0.08 })
-hl.layer_rule({ name = "tm-rofi", match = { namespace = "^rofi$" }, blur = true, ignore_alpha = 0.10, animation = "slidefade" })
+hl.layer_rule({ name = "tm-rofi", match = { namespace = "^rofi$" }, blur = true, ignore_alpha = 0.10, animation = "slide top" })
 hl.layer_rule({ name = "tm-swaync-notif", match = { namespace = "^swaync-notification-window$" }, blur = true, ignore_alpha = 0.10, animation = "fade" })
 hl.layer_rule({ name = "tm-swaync-cc", match = { namespace = "^swaync-control-center$" }, blur = true, ignore_alpha = 0.10, animation = "fade" })
 hl.layer_rule({ name = "tm-wlogout", match = { namespace = "^logout_dialog$" }, blur = true, ignore_alpha = 0.10, animation = "fade" })

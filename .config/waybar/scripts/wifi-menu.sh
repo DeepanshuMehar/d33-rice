@@ -26,7 +26,7 @@ while true; do
         continue
     fi
 
-    wifi_list=$(nmcli --fields "IN-USE,SECURITY,SIGNAL,SSID" device wifi list --rescan auto | sed 1d | awk -F'  +' '
+    wifi_list=$(nmcli --fields "IN-USE,SECURITY,SIGNAL,SSID" device wifi list --rescan no | sed 1d | awk -F'  +' '
     {
         inuse = ($1 ~ /\*/) ? "✔ " : "  "
         sec = ($2 != "" && $2 != "--") ? " " : " "

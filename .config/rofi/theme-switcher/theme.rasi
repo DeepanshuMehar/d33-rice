@@ -45,7 +45,7 @@ prompt {
 }
 
 entry {
-    placeholder:                 "Switch theme effect...";
+    placeholder:                 "Filter...";
     placeholder-color:           #808A99FF;
 }
 
