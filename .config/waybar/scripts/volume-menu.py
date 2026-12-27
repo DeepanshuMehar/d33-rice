@@ -136,11 +136,11 @@ def main() -> None:
                 subprocess.run(["pactl", f"set-{kind}-mute", target, "toggle"], check=False)
                 continue
             if action == "vol":
-                # Cap at 100% when increasing
-                if arg == "+5%" and pct >= 95:
-                    subprocess.run(["pactl", f"set-{kind}-volume", target, "100%"], check=False)
+                wp_target = "@DEFAULT_AUDIO_SINK@" if kind == "sink" else "@DEFAULT_AUDIO_SOURCE@"
+                if arg == "+5%":
+                    subprocess.run(["wpctl", "set-volume", "-l", "1.0", wp_target, "5%+"], check=False)
                 else:
-                    subprocess.run(["pactl", f"set-{kind}-volume", target, arg], check=False)
+                    subprocess.run(["wpctl", "set-volume", wp_target, "5%-"], check=False)
                 continue
             if action == "abs":
                 subprocess.run(["pactl", f"set-{kind}-volume", target, arg], check=False)
