@@ -83,3 +83,12 @@ element-text {
     vertical-align:              0.5;
     horizontal-align:            0.0;
 }
+
+/* Fallback variable for compatibility before Hypr Theme Manager writes onedark.rasi */
+* {
+    glass-border:                #FFFFFF24;
+}
+
+/* Inherit live global theme managed by Hypr Theme Manager (rofi_launcher) */
+@import "../applauncher/assets/onedark.rasi"
+@import "../applauncher/assets/theme-manager.rasi"
