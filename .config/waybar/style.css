@@ -90,6 +90,7 @@ window#waybar {
 #backlight,
 #pulseaudio,
 #battery,
+#custom-hyprpower,
 #custom-weather,
 #clock,
 #custom-wlogout {
@@ -180,6 +181,10 @@ window#waybar {
 
 #battery.critical {
     color: @state-critical;
+}
+
+#custom-hyprpower.on {
+    color: #ffd700;
 }
 
 #mpris.paused {

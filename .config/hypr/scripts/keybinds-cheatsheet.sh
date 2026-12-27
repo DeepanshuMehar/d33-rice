@@ -18,6 +18,7 @@ Super + G              Emoji Picker (rofi)
 Super + Ctrl/Alt + V   Clipboard History (cliphist)
 Super + N              Notification Center (swaync)
 Super + K              Toggle This Keybinds Popup
+XF86Calc / Super+Alt+C Calculator (fend)
 
 ── THEMES & WALLPAPERS ───────────────────────────
 Super + Shift + T      Theme Switcher Popup
@@ -47,6 +48,7 @@ Super + T              OCR Text Extractor (clipboard)
 
 ── SYSTEM & ZOOM ─────────────────────────────────
 Super + X / Shift + E  Power Menu (wlogout)
+Super + F11            Toggle hyprpower (Extreme Mode)
 Super + Alt + L        Lock Screen (hyprlock)
 Super + Alt + R        Reload Waybar & SwayNC
 Super + Ctrl + B       Toggle Waybar

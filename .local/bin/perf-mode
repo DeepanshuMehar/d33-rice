@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# Toggle hyprpower (Extreme Performance Mode) synced with Waybar (signal 10) & Super+F11
+# Usage: perf-mode [on|off|toggle|status|json]
+
+STATE_FILE="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/perf-mode-state"
+ACTION="${1:-toggle}"
+
+is_on() {
+    [ -f "$STATE_FILE" ] && [ "$(cat "$STATE_FILE" 2>/dev/null)" = "on" ]
+}
+
+notify_waybar() {
+    pkill -RTMIN+10 -x waybar 2>/dev/null || true
+}
+
+if [ "$ACTION" = "toggle" ]; then
+    is_on && ACTION="off" || ACTION="on"
+fi
+
+case "$ACTION" in
+    json)
+        if is_on; then
+            printf '{"text":"󰓅","tooltip":"hyprpower: ON\\nCPU/GPU locked high, Hyprland effects off\\nClick or Super+F11 to toggle","class":"on"}\n'
+        else
+            printf '{"text":"󰾅","tooltip":"hyprpower: OFF\\nBalanced scaling & Hyprland effects\\nClick or Super+F11 to toggle","class":"off"}\n'
+        fi
+        ;;
+    status)
+        echo "Mode:     $(is_on && echo 'ON' || echo 'OFF')"
+        echo "Profile:  $(powerprofilesctl get 2>/dev/null || echo unknown)"
+        echo "Governor: $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null || echo unknown)"
+        echo "EPP:      $(cat /sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference 2>/dev/null || echo unknown)"
+        echo "Min/Max:  $(cat /sys/devices/system/cpu/intel_pstate/min_perf_pct 2>/dev/null)% / $(cat /sys/devices/system/cpu/intel_pstate/max_perf_pct 2>/dev/null)%"
+        echo "i915 min: $(cat /sys/class/drm/card*/gt_min_freq_mhz 2>/dev/null | head -n1) MHz"
+        ;;
+    on)
+        powerprofilesctl set performance 2>/dev/null || true
+        SYSFS_OK=true
+        sudo -n sh -c '
+            for g in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do echo performance > "$g"; done
+            for e in /sys/devices/system/cpu/cpu*/cpufreq/energy_performance_preference; do echo performance > "$e"; done
+            [ -f /sys/devices/system/cpu/intel_pstate/no_turbo ] && echo 0 > /sys/devices/system/cpu/intel_pstate/no_turbo
+            [ -f /sys/devices/system/cpu/intel_pstate/min_perf_pct ] && echo 100 > /sys/devices/system/cpu/intel_pstate/min_perf_pct
+            [ -f /sys/devices/system/cpu/intel_pstate/max_perf_pct ] && echo 100 > /sys/devices/system/cpu/intel_pstate/max_perf_pct
+            for c in /sys/class/drm/card*; do
+                if [ -f "$c/gt_max_freq_mhz" ] && [ -f "$c/gt_min_freq_mhz" ]; then
+                    cat "$c/gt_max_freq_mhz" > "$c/gt_min_freq_mhz"
+                fi
+            done
+        ' 2>/dev/null || SYSFS_OK=false
+        if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+            hyprctl eval 'hl.config({ animations = { enabled = false }, decoration = { blur = { enabled = false }, shadow = { enabled = false } } })' >/dev/null 2>&1 || true
+        fi
+        echo "on" > "$STATE_FILE"
+        notify_waybar
+        if [ "$SYSFS_OK" = true ]; then
+            notify-send "󰓅  hyprpower: ON" "CPU/GPU locked high, Hyprland effects off" -t 1600 2>/dev/null || true
+        else
+            notify-send "󰓅  hyprpower: ON" "Performance profile & effects off (no sudo for sysfs)" -t 1800 2>/dev/null || true
+        fi
+        ;;
+    off)
+        powerprofilesctl set balanced 2>/dev/null || true
+        sudo -n sh -c '
+            for g in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do echo powersave > "$g"; done
+            for e in /sys/devices/system/cpu/cpu*/cpufreq/energy_performance_preference; do echo balance_performance > "$e"; done
+            [ -f /sys/devices/system/cpu/intel_pstate/min_perf_pct ] && echo 9 > /sys/devices/system/cpu/intel_pstate/min_perf_pct
+            for c in /sys/class/drm/card*; do
+                if [ -f "$c/gt_min_freq_mhz" ]; then
+                    echo 300 > "$c/gt_min_freq_mhz"
+                fi
+            done
+        ' 2>/dev/null || true
+        if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+            hyprctl reload >/dev/null 2>&1 || true
+        fi
+        echo "off" > "$STATE_FILE"
+        notify_waybar
+        notify-send "󰾅  hyprpower: OFF" "Balanced mode & Hyprland effects restored" -t 1600 2>/dev/null || true
+        ;;
+    *)
+        echo "Usage: $0 [on|off|toggle|status|json]" >&2
+        exit 1
+        ;;
+esac

@@ -351,8 +351,13 @@ hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("~/.config/waybar/scripts/wal
 hl.bind(mainMod .. " + M", hl.dsp.exit())
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("swaync-client -t"))
 hl.bind(mainMod .. " + K", hl.dsp.exec_cmd("~/.config/hypr/scripts/keybinds-cheatsheet.sh"))
+hl.bind(mainMod .. " + F11", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/perf-mode toggle"))
 hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/hypr-theme-popup"))
 hl.bind(mainMod .. " + ALT + T", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/hypr-theme-manager"))
+hl.bind(
+	mainMod .. " + ALT + C",
+	hl.dsp.exec_cmd("kitty --class fend --title fend -e " .. os.getenv("HOME") .. "/.local/bin/fend")
+)
 
 -- pseudotile
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
@@ -447,6 +452,10 @@ hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
+hl.bind(
+	"XF86Calculator",
+	hl.dsp.exec_cmd("kitty --class fend --title fend -e " .. os.getenv("HOME") .. "/.local/bin/fend")
+)
 
 --------------------------------
 ---- WINDOWS AND WORKSPACES ----
@@ -597,6 +606,17 @@ hl.window_rule({
 -- Mini window rules
 hl.window_rule({
 	match = { class = "kitty" },
+	opacity = "0.90 override 0.90",
+	rounding = 15,
+	no_blur = false,
+})
+
+hl.window_rule({
+	name = "fend-calculator",
+	match = { class = "fend" },
+	float = true,
+	size = "560 400",
+	center = true,
 	opacity = "0.90 override 0.90",
 	rounding = 15,
 	no_blur = false,

@@ -103,7 +103,7 @@ done
 echo "==> Deploying Hypr Theme Manager..."
 run rm -rf "$HOME/.local/share/hypr-theme-manager"
 run cp -a "$REPO_DIR/.local/share/hypr-theme-manager" "$HOME/.local/share/"
-run cp -a "$REPO_DIR/.local/bin/hypr-theme-manager" "$REPO_DIR/.local/bin/hypr-theme-popup" "$HOME/.local/bin/"
+run cp -a "$REPO_DIR/.local/bin/hypr-theme-manager" "$REPO_DIR/.local/bin/hypr-theme-popup" "$REPO_DIR/.local/bin/perf-mode" "$HOME/.local/bin/"
 
 # Ensure scripts are executable
 echo "==> Setting executable permissions..."
@@ -111,6 +111,7 @@ if [ "$DRY_RUN" = false ]; then
     chmod +x \
         "$HOME/.local/bin/hypr-theme-manager" \
         "$HOME/.local/bin/hypr-theme-popup" \
+        "$HOME/.local/bin/perf-mode" \
         "$HOME/.config/hypr/scripts/"*.sh \
         "$HOME/.config/hypr/scripts/"*.py \
         "$HOME/.config/waybar/scripts/"*.sh \

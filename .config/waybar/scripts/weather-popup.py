@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""
+Rofi weather popups for Waybar custom/weather:
+  today — basic details for today only (left-click)
+  week  — advanced 7-day forecast via Open-Meteo (right-click)
+"""
+
+import json
+import os
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+import requests
+
+THEME = str(Path.home() / ".config/rofi/theme-switcher/theme.rasi")
+CACHE_PATH = Path(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")) / "weather-cache.json"
+
+WTTR_ICONS = {
+    '113': '󰖙', '116': '󰖕', '119': '󰖐', '122': '󰖐',
+    '140': '󰖗', '143': '󰖑', '149': '󰖑', '176': '󰖗',
+    '200': '󰖓', '248': '󰖑', '260': '󰖑', '263': '󰖗',
+    '266': '󰖗', '293': '󰖗', '296': '󰖗', '299': '󰖖',
+    '302': '󰖖', '305': '󰖖', '308': '󰖖', '353': '󰖗',
+    '356': '󰖖', '359': '󰖖', '386': '󰖓', '389': '󰖓',
+}
+
+WMO_DESC = {
+    0: ("󰖙", "Clear"), 1: ("󰖕", "Mainly Clear"), 2: ("󰖕", "Partly Cloudy"), 3: ("󰖐", "Overcast"),
+    45: ("󰖑", "Fog"), 48: ("󰖑", "Rime Fog"),
+    51: ("󰖗", "Light Drizzle"), 53: ("󰖗", "Drizzle"), 55: ("󰖗", "Dense Drizzle"),
+    61: ("󰖖", "Light Rain"), 63: ("󰖖", "Rain"), 65: ("󰖖", "Heavy Rain"),
+    71: ("󰖘", "Light Snow"), 73: ("󰖘", "Snow"), 75: ("󰖘", "Heavy Snow"),
+    80: ("󰖗", "Rain Showers"), 81: ("󰖖", "Showers"), 82: ("󰖖", "Heavy Showers"),
+    95: ("󰖓", "Thunderstorm"), 96: ("󰖓", "T-Storm Hail"), 99: ("󰖓", "Severe T-Storm"),
+}
+
+
+def load_wttr() -> dict:
+    try:
+        if CACHE_PATH.exists():
+            return json.loads(CACHE_PATH.read_text())
+    except Exception:
+        pass
+    data = requests.get("https://wttr.in/?format=j1", timeout=8).json()
+    CACHE_PATH.write_text(json.dumps(data))
+    return data
+
+
+def show_rofi(title: str, lines: list[str], width: int = 520, height: int = 380) -> None:
+    if subprocess.run(["pgrep", "-x", "rofi"], capture_output=True).returncode == 0:
+        subprocess.run(["pkill", "-x", "rofi"], stderr=subprocess.DEVNULL)
+        return
+    override = (
+        f"window {{ width: {width}px; height: {height}px; border-radius: 14px; }} "
+        f"listview {{ lines: {min(14, max(4, len(lines)))}; }} "
+        'element { padding: 5px 8px; } element-text { font: "JetBrainsMono Nerd Font 10"; }'
+    )
+    subprocess.run(
+        ["rofi", "-dmenu", "-i", "-no-custom", "-p", title, "-theme", THEME, "-theme-str", override],
+        input="\n".join(lines),
+        text=True,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+
+
+def show_today() -> None:
+    w = load_wttr()
+    cur = w["current_condition"][0]
+    today = w["weather"][0]
+    area = (w.get("nearest_area") or [{}])[0]
+    city = (area.get("areaName") or [{"value": "Local"}])[0]["value"]
+    region = (area.get("region") or [{"value": ""}])[0]["value"]
+    loc = f"{city}, {region}" if region and region != city else city
+    astro = today["astronomy"][0]
+    icon = WTTR_ICONS.get(cur["weatherCode"], "󰖐")
+
+    lines = [
+        f"{icon}  {loc} — {cur['temp_C']}°C (feels {cur['FeelsLikeC']}°C)",
+        f"Condition   : {cur['weatherDesc'][0]['value'].strip()}",
+        f"High / Low  : {today['maxtempC']}°C / {today['mintempC']}°C",
+        f"Humidity    : {cur['humidity']}%   ·   Wind: {cur['windspeedKmph']} km/h ({cur['winddir16Point']})",
+        f"UV Index    : {cur.get('uvIndex', '--')}   ·   Visibility: {cur.get('visibility', '--')} km",
+        f"Sun         : ↑ {astro['sunrise']}   ↓ {astro['sunset']}",
+        "── TODAY HOURLY ──────────────────────────────",
+    ]
+    now_h = datetime.now().hour
+    for h in today["hourly"]:
+        hh = int(h["time"].replace("00", "") or "0")
+        if hh + 2 < now_h:
+            continue
+        hi = WTTR_ICONS.get(h["weatherCode"], "󰖐")
+        rain = h.get("chanceofrain", "0")
+        lines.append(
+            f"{hh:02d}:00  {hi}  {h['tempC']:>3}°C  ·  {h['weatherDesc'][0]['value'].strip():<18}  rain {rain}%"
+        )
+    show_rofi(f"󰖕 Today · {city}", lines, width=520, height=390)
+
+
+def show_week() -> None:
+    w = load_wttr()
+    area = (w.get("nearest_area") or [{}])[0]
+    city = (area.get("areaName") or [{"value": "Local"}])[0]["value"]
+    lat = area.get("latitude", "")
+    lon = area.get("longitude", "")
+
+    if not lat or not lon:
+        show_rofi("󰖕 7-Day Forecast", ["Location coordinates unavailable."], width=420, height=160)
+        return
+
+    url = (
+        f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
+        "&daily=weather_code,temperature_2m_max,temperature_2m_min,"
+        "precipitation_probability_max,uv_index_max,wind_speed_10m_max,sunrise,sunset"
+        "&timezone=auto&forecast_days=7"
+    )
+    data = requests.get(url, timeout=8).json()
+    d = data["daily"]
+    lines = [
+        f"󰖕  {city} — 7-Day Advanced Forecast",
+        "Day       Icon Condition       Min/Max     Rain  UV   Wind",
+        "────────────────────────────────────────────────────────────",
+    ]
+    for i, day_str in enumerate(d["time"]):
+        dt = datetime.strptime(day_str, "%Y-%m-%d")
+        label = "Today" if i == 0 else dt.strftime("%a %d")
+        ico, desc = WMO_DESC.get(d["weather_code"][i], ("󰖐", "Cloudy"))
+        tmin = round(d["temperature_2m_min"][i])
+        tmax = round(d["temperature_2m_max"][i])
+        rain = d["precipitation_probability_max"][i]
+        uv = round(d["uv_index_max"][i], 1)
+        wind = round(d["wind_speed_10m_max"][i])
+        lines.append(
+            f"{label:<9} {ico}   {desc:<15} {tmin:>2}°/{tmax:<2}°C   {rain:>3}%  {uv:<4} {wind:>2}km/h"
+        )
+    lines.append("────────────────────────────────────────────────────────────")
+    sr0 = d["sunrise"][0].split("T")[-1]
+    ss0 = d["sunset"][0].split("T")[-1]
+    lines.append(f"Today Sun: ↑ {sr0}   ↓ {ss0}   (Esc/Enter to close)")
+    show_rofi(f"󰖕 7-Day · {city}", lines, width=640, height=360)
+
+
+def main() -> None:
+    mode = sys.argv[1] if len(sys.argv) > 1 else "today"
+    try:
+        if mode == "week":
+            show_week()
+        else:
+            show_today()
+    except Exception as exc:
+        show_rofi("Weather Error", [str(exc)], width=460, height=160)
+
+
+if __name__ == "__main__":
+    main()
