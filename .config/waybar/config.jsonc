@@ -161,7 +161,7 @@
     "tooltip-format": "{controller_alias}\t{controller_address}\n{num_connections} connected",
     "tooltip-format-connected": "{controller_alias}\n{device_enumerate}",
     "tooltip-format-enumerate-connected": "{device_alias} ({device_battery_percentage}%)",
-    "on-click": "blueman-manager"
+    "on-click": "~/.config/waybar/scripts/bluetooth-menu.py"
   },
 
   "clock": {
@@ -190,7 +190,7 @@
     "format-muted": " muted",
     "on-scroll-up": "pactl set-sink-volume @DEFAULT_SINK@ +5%",
     "on-scroll-down": "pactl set-sink-volume @DEFAULT_SINK@ -5%",
-    "on-click": "pavucontrol",
+    "on-click": "~/.config/waybar/scripts/volume-menu.py sink",
     "on-click-right": "pactl set-sink-mute @DEFAULT_SINK@ toggle"
   },
 
@@ -199,7 +199,7 @@
     "format-source": "󰍬",
     "format-source-muted": "<span color='#d97a78'>󰍭</span>",
     "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
-    "on-click-right": "pavucontrol -t 4",
+    "on-click-right": "~/.config/waybar/scripts/volume-menu.py mic",
     "on-scroll-up": "wpctl set-volume -l 1 @DEFAULT_AUDIO_SOURCE@ 5%+",
     "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%-",
     "tooltip-format": "Mic: {source_volume}%\nLeft-click: Mute/Unmute  •  Scroll: Volume  •  Right-click: Settings"
@@ -219,7 +219,7 @@
     "format": " {percent}%",
     "tooltip": false,
     "on-scroll-up": "brightnessctl set +2%",
-    "on-scroll-down": "brightnessctl set 2%-",
+    "on-scroll-down": "brightnessctl set 2%-"
   },
 
   "battery": {
