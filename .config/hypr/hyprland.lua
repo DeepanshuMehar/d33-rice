@@ -645,6 +645,13 @@ hl.window_rule({
 })
 
 hl.window_rule({
+	name = "firefox-glass",
+	match = { class = "^(firefox|Firefox|firefox-esr)$" },
+	opacity = "0.90 override 0.90",
+	rounding = 15,
+})
+
+hl.window_rule({
 	name = "polkit-glass",
 	match = { class = "(?i).*polkit.*" },
 	float = true,
