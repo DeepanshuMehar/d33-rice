@@ -647,7 +647,7 @@ hl.window_rule({
 hl.window_rule({
 	name = "firefox-glass",
 	match = { class = "^(firefox|Firefox|firefox-esr)$" },
-	opacity = "0.90 override 0.90",
+	opacity = "0.95 override 0.95",
 	rounding = 15,
 })
 
