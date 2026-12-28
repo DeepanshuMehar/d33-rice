@@ -57,7 +57,7 @@ if [ "$SKIP_PACKAGES" = false ]; then
         # Desktop apps & utilities
         kitty thunar firefox yazi fastfetch pavucontrol brightnessctl playerctl cava imagemagick
         networkmanager network-manager-applet blueman power-profiles-daemon ananicy-cpp
-        pacman-contrib libnotify ffmpeg
+        pacman-contrib libnotify ffmpeg xfce-polkit
         # Theme & fonts
         adw-gtk-theme breeze-icons ttf-jetbrains-mono-nerd noto-fonts-cjk
         # Build & Python bindings for live Waybar Pac-Man GTK3 module
@@ -109,7 +109,7 @@ done
 echo "==> Deploying Hypr Theme Manager..."
 run rm -rf "$HOME/.local/share/hypr-theme-manager"
 run cp -a "$REPO_DIR/.local/share/hypr-theme-manager" "$HOME/.local/share/"
-run cp -a "$REPO_DIR/.local/bin/hypr-theme-manager" "$REPO_DIR/.local/bin/hypr-theme-popup" "$REPO_DIR/.local/bin/perf-mode" "$HOME/.local/bin/"
+run cp -a "$REPO_DIR/.local/bin/hypr-theme-manager" "$REPO_DIR/.local/bin/hypr-theme-popup" "$REPO_DIR/.local/bin/perf-mode" "$REPO_DIR/.local/bin/rofi-askpass" "$HOME/.local/bin/"
 
 # Ensure scripts are executable
 echo "==> Setting executable permissions..."
@@ -118,6 +118,7 @@ if [ "$DRY_RUN" = false ]; then
         "$HOME/.local/bin/hypr-theme-manager" \
         "$HOME/.local/bin/hypr-theme-popup" \
         "$HOME/.local/bin/perf-mode" \
+        "$HOME/.local/bin/rofi-askpass" \
         "$HOME/.config/hypr/scripts/"*.sh \
         "$HOME/.config/hypr/scripts/"*.py \
         "$HOME/.config/waybar/scripts/"*.sh \

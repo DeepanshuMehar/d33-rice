@@ -1,0 +1,75 @@
+/* Managed by Hypr Theme Manager — scoped to Thunar file manager */
+window.thunar,
+.thunar .view,
+.thunar iconview {
+  background-color: rgba(18, 21, 32, 0.4);
+  background-image: linear-gradient(125deg, rgba(94, 234, 212, 0.1) 0%, rgba(167, 139, 250, 0.05) 50%, rgba(56, 189, 248, 0.09) 100%);
+  color: #eceff4;
+}
+
+.thunar headerbar {
+  background-color: rgba(18, 21, 32, 0.34);
+  color: #eceff4;
+  border-bottom: 1px solid rgba(167, 139, 250, 0.34);
+}
+
+.thunar .sidebar,
+.thunar .sidebar row {
+  background-color: rgba(18, 21, 32, 0.34);
+  color: #eceff4;
+}
+
+.thunar .sidebar row:selected,
+.thunar iconview:selected {
+  background-color: rgba(94, 234, 212, 0.3);
+  color: #eceff4;
+}
+
+.thunar statusbar {
+  background-color: rgba(18, 21, 32, 0.34);
+  color: #9ca6b5;
+  border-top: 1px solid rgba(94, 234, 212, 0.42);
+}
+
+dialog,
+messagedialog,
+window.dialog {
+  background-color: rgba(18, 21, 32, 0.4);
+  background-image: linear-gradient(125deg, rgba(94, 234, 212, 0.1) 0%, rgba(167, 139, 250, 0.05) 50%, rgba(56, 189, 248, 0.09) 100%);
+  color: #eceff4;
+}
+
+dialog headerbar,
+window.dialog headerbar {
+  background-color: rgba(18, 21, 32, 0.34);
+  color: #eceff4;
+  border-bottom: 1px solid rgba(167, 139, 250, 0.34);
+}
+
+dialog entry,
+window.dialog entry {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #eceff4;
+  border: 1px solid rgba(167, 139, 250, 0.34);
+  border-radius: 10px;
+}
+
+dialog entry:focus,
+window.dialog entry:focus {
+  border-color: rgba(94, 234, 212, 0.70);
+}
+
+dialog button,
+window.dialog button {
+  background-color: rgba(255, 255, 255, 0.09);
+  background-image: none;
+  color: #eceff4;
+  border: 1px solid rgba(167, 139, 250, 0.34);
+  border-radius: 10px;
+}
+
+dialog button:hover,
+window.dialog button:hover {
+  background-color: rgba(94, 234, 212, 0.25);
+  border-color: rgba(94, 234, 212, 0.65);
+}

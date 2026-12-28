@@ -54,6 +54,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("wl-paste --type text --watch cliphist -max-items 2000 store")
 	hl.exec_cmd("wl-paste --type image --watch cliphist -max-items 2000 store")
 	hl.exec_cmd("swaync")
+	hl.exec_cmd("sh -c 'pkill -f \"[p]olkit-kde-authentication-agent-1\" 2>/dev/null || true; sleep 0.2; pgrep -x xfce-polkit >/dev/null || GTK_THEME=adw-gtk3-dark /usr/lib/xfce-polkit/xfce-polkit'")
 	hl.exec_cmd("sh -c 'warp-cli connect >/dev/null 2>&1; warp-taskbar'")
 	hl.exec_cmd("python3 ~/.config/hypr/scripts/wallpaper-theme.py --wait")
 end)
@@ -67,6 +68,8 @@ end)
 hl.env("XCURSOR_THEME", "breeze_cursors")
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
+hl.env("GTK_THEME", "adw-gtk3-dark")
+hl.env("SUDO_ASKPASS", os.getenv("HOME") .. "/.local/bin/rofi-askpass")
 
 -----------------------
 ----- PERMISSIONS -----
@@ -630,6 +633,24 @@ hl.window_rule({
 	match = { class = "^ytm-rs$" },
 	opacity = "0.84 override 0.84",
 	rounding = 15,
+	no_blur = false,
+})
+
+hl.window_rule({
+	name = "gt-stacer-glass",
+	match = { class = "^(.*[Ss]tacer.*)$" },
+	opacity = "0.84 override 0.84",
+	rounding = 15,
+	no_blur = false,
+})
+
+hl.window_rule({
+	name = "polkit-glass",
+	match = { class = "(?i).*polkit.*" },
+	float = true,
+	center = true,
+	opacity = "0.86 override 0.86",
+	rounding = 16,
 	no_blur = false,
 })
 

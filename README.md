@@ -58,7 +58,7 @@ Log out and select **Hyprland** at the login screen. During installation you can
 ## Customization
 
 - **Wallpaper** · Press `Super + W` to pick an image or `Super + Shift + W` for a random one. The active window border picks up an accent from the wallpaper, Waybar switches between black and white text for contrast, `cava` updates its 5-stop bar gradient live, and `clock-rs` writes an adaptive hex color to `~/.config/clock-rs/conf.toml`.
-- **Themes** · Press `Super + Alt + T` to manage presets for Hyprland, Waybar, Rofi, SwayNC and wlogout. Use `Super + Shift + T` to switch presets from Rofi.
+- **Themes** · Press `Super + Alt + T` to manage presets for Hyprland, Waybar, Rofi, SwayNC, wlogout, GTK3 (`xfce-polkit` privilege prompts & Thunar), and `rofi-askpass` (`SUDO_ASKPASS`). Use `Super + Shift + T` to switch presets from Rofi.
 - **Waybar** · The three glass panels show workspace app icons, MPRIS playback controls and a system tray. Clicking **Wi-Fi**, **Bluetooth**, **Volume**, **Mic** (right-click) or **Weather** opens a Rofi dropdown anchored directly below that icon. All dropdowns inherit the active Theme Manager palette via `~/.config/rofi/theme-switcher/theme.rasi`.
 - **The Last Stand** · The native GTK3 module `libwaybar_pacman.so` animates live widgets without taking screenshots or restarting Waybar. Adjust it in `~/.config/waybar/pacman-last-stand.conf`.
 
@@ -183,10 +183,7 @@ Optional GUI companions that pair well with this rice:
   ```bash
   curl -fsSL https://raw.githubusercontent.com/grapedjuice/aeri/main/linux/install.sh | sh
   ```
-- **Stacer** — Linux System Optimizer and Monitoring GUI (startup services, cache/log cleanup, and resource dashboard).
-  ```bash
-  yay -S --needed stacer-bin
-  ```
+- **[GT-STACER](https://github.com/SalehGNUTUX/GT-STACER)** — Modern C++17 / Qt 6 Linux system optimizer and monitor (`hwmon` sensors, systemd services, package/cache cleaner, and resource dashboard). Install the AppImage or Flatpak from [GitHub Releases](https://github.com/SalehGNUTUX/GT-STACER/releases); `~/.config/hypr/hyprland.lua` already includes the `0.84` frosted-glass rule.
 
 ## Restore configs
 

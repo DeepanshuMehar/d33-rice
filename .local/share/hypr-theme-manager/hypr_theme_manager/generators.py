@@ -1243,6 +1243,49 @@ window.thunar,
   color: {fg_muted};
   border-top: 1px solid {b_top};
 }}
+
+dialog,
+messagedialog,
+window.dialog {{
+  background-color: {bg};
+{bg_img}
+  color: {fg};
+}}
+
+dialog headerbar,
+window.dialog headerbar {{
+  background-color: {sidebar_bg};
+  color: {fg};
+  border-bottom: 1px solid {b_side};
+}}
+
+dialog entry,
+window.dialog entry {{
+  background-color: rgba(255, 255, 255, 0.08);
+  color: {fg};
+  border: 1px solid {b_side};
+  border-radius: 10px;
+}}
+
+dialog entry:focus,
+window.dialog entry:focus {{
+  border-color: {rgba_css(style.accent_color, 0.70)};
+}}
+
+dialog button,
+window.dialog button {{
+  background-color: rgba(255, 255, 255, 0.09);
+  background-image: none;
+  color: {fg};
+  border: 1px solid {b_side};
+  border-radius: 10px;
+}}
+
+dialog button:hover,
+window.dialog button:hover {{
+  background-color: {rgba_css(style.accent_color, 0.25)};
+  border-color: {rgba_css(style.accent_color, 0.65)};
+}}
 """
     writes = [PlannedWrite(tm_css, css_content, "Thunar GTK3 glass override")]
     imp_line = "@import 'theme-manager.css';"

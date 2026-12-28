@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Frosted-glass Rofi SUDO_ASKPASS prompt inheriting the live Hypr Theme Manager palette.
+PROMPT="${1:-Password:}"
+THEME="$HOME/.config/rofi/theme-switcher/theme.rasi"
+OVERRIDE='window { width: 400px; height: 112px; border-radius: 16px; } listview { lines: 0; } entry { placeholder: "Enter password..."; }'
+
+exec rofi -dmenu -password -i -no-custom -p "󰌾 ${PROMPT%:}" -theme "$THEME" -theme-str "$OVERRIDE"
