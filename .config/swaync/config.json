@@ -70,39 +70,47 @@
       "actions": [
         {
           "label": "󰤥",
-          "command": "nm-applet",
-          "type": "toggle"
+          "type": "toggle",
+          "command": "sh -c 'nmcli radio wifi $([ \"$SWAYNC_TOGGLE_STATE\" = true ] && echo on || echo off)'",
+          "update-command": "sh -c 'nmcli -t -f WIFI g | grep -qx enabled && echo true || echo false'"
         },
         {
           "label": "󰂯",
-          "command": "blueman-manager",
-          "type": "toggle"
+          "type": "toggle",
+          "command": "sh -c 'bluetoothctl power $([ \"$SWAYNC_TOGGLE_STATE\" = true ] && echo on || echo off) >/dev/null'",
+          "update-command": "sh -c 'bluetoothctl show | grep -q \"Powered: yes\" && echo true || echo false'"
+        },
+        {
+          "label": "󰖔",
+          "type": "toggle",
+          "command": "~/.config/waybar/scripts/night-mode.sh toggle",
+          "update-command": "sh -c 'pgrep -u \"$UID\" --env \"HYPRLAND_INSTANCE_SIGNATURE=$HYPRLAND_INSTANCE_SIGNATURE\" -x hyprsunset >/dev/null && echo true || echo false'"
+        },
+        {
+          "label": "󰓅",
+          "type": "toggle",
+          "command": "~/.local/bin/perf-mode toggle",
+          "update-command": "sh -c '[ -e \"${XDG_RUNTIME_DIR:-/run/user/$UID}/hypr/$HYPRLAND_INSTANCE_SIGNATURE/rice-effects-off\" ] && echo true || echo false'"
+        },
+        {
+          "label": "󰕾",
+          "type": "toggle",
+          "command": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+          "update-command": "sh -c 'wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep -q MUTED && echo false || echo true'"
+        },
+        {
+          "label": "󰍬",
+          "type": "toggle",
+          "command": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
+          "update-command": "sh -c 'wpctl get-volume @DEFAULT_AUDIO_SOURCE@ | grep -q MUTED && echo false || echo true'"
         },
         {
           "label": "󰌾",
           "command": "hyprlock"
         },
         {
-          "label": "󰕾",
-          "command": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
-          "type": "toggle"
-        },
-        {
           "label": "",
-          "command": "systemctl poweroff"
-        },
-        {
-          "label": "",
-          "command": "systemctl reboot"
-        },
-        {
-          "label": "󰍬",
-          "command": "pactl set-source-mute @DEFAULT_SOURCE@ toggle",
-          "type": "toggle"
-        },
-        {
-          "label": "󰑋",
-          "command": "obs"
+          "command": "sh -c 'swaync-client -cp >/dev/null 2>&1 || true; pkill -x wlogout || wlogout'"
         }
       ]
     }
