@@ -7,7 +7,11 @@ import re
 import subprocess
 import time
 from pathlib import Path
-from PIL import Image
+
+try:
+    from PIL import Image
+except ImportError:
+    Image = None
 
 
 def get_current_wallpaper() -> str | None:
@@ -23,17 +27,32 @@ def get_current_wallpaper() -> str | None:
     return None
 
 
-def analyze_image(path: str) -> tuple[str, float, tuple[int, int, int]]:
-    img = Image.open(path).convert("RGB")
-    w, h = img.size
-    top_strip = img.crop((0, 0, w, max(1, h // 8))).resize((64, 16))
-    pixels_top = list(top_strip.get_flattened_data() if hasattr(top_strip, "get_flattened_data") else top_strip.getdata())
-    avg_lum = sum(0.299 * r + 0.587 * g + 0.114 * b for r, g, b in pixels_top) / len(pixels_top)
+def _magick_pixels(path: str, args: list[str]) -> list[tuple[int, int, int]]:
+    out = subprocess.check_output(["magick", path, *args, "txt:-"], text=True, stderr=subprocess.DEVNULL)
+    pixels: list[tuple[int, int, int]] = []
+    for line in out.splitlines():
+        m = re.search(r"\((\d+),(\d+),(\d+)\)", line)
+        if m:
+            pixels.append((int(m.group(1)), int(m.group(2)), int(m.group(3))))
+    return pixels
 
-    small = img.resize((48, 48))
+
+def analyze_image(path: str) -> tuple[str, float, tuple[int, int, int]]:
+    if Image is not None:
+        img = Image.open(path).convert("RGB")
+        w, h = img.size
+        top_strip = img.crop((0, 0, w, max(1, h // 8))).resize((64, 16))
+        pixels_top = list(top_strip.get_flattened_data() if hasattr(top_strip, "get_flattened_data") else top_strip.getdata())
+        small = img.resize((48, 48))
+        small_pixels = list(small.get_flattened_data() if hasattr(small, "get_flattened_data") else small.getdata())
+    else:
+        pixels_top = _magick_pixels(path, ["-gravity", "North", "-crop", "100%x12%+0+0", "+repage", "-resize", "32x8!"])
+        small_pixels = _magick_pixels(path, ["-resize", "32x32!"])
+
+    avg_lum = sum(0.299 * r + 0.587 * g + 0.114 * b for r, g, b in pixels_top) / max(1, len(pixels_top))
+
     best_score = -1.0
     best_rgb = (104, 142, 233)
-    small_pixels = small.get_flattened_data() if hasattr(small, "get_flattened_data") else small.getdata()
     for r, g, b in small_pixels:
         _, s_val, v_val = colorsys.rgb_to_hsv(r / 255.0, g / 255.0, b / 255.0)
         score = s_val * 2.0 + (1.0 - abs(v_val - 0.65))
@@ -242,6 +261,109 @@ def update_rofi_colors(avg_lum: float, tint_rgb: tuple[int, int, int]) -> None:
     rasi.write_text(content)
 
 
+def extract_cava_gradient(path: str, count: int = 5) -> list[str]:
+    """Extract a 5-stop bottom-to-top hex gradient from the wallpaper."""
+    raw_colors: list[tuple[int, int, int]] = []
+    if Image is not None:
+        img = Image.open(path).convert("RGB").resize((64, 64))
+        quant = img.quantize(colors=12, method=Image.Quantize.MEDIANCUT)
+        palette = quant.getpalette() or []
+        counts = quant.getcolors() or []
+        for _freq, idx in sorted(counts, reverse=True):
+            base = idx * 3
+            if base + 2 < len(palette):
+                raw_colors.append((palette[base], palette[base + 1], palette[base + 2]))
+    else:
+        raw_colors = _magick_pixels(path, ["-resize", "48x48!", "-colors", "12", "-unique-colors"])
+
+    candidates: list[tuple[float, float, str]] = []
+    for r, g, b in raw_colors:
+        h_val, s_val, v_val = colorsys.rgb_to_hsv(r / 255.0, g / 255.0, b / 255.0)
+        # Skip near-black / dull muddy pixels so bars stay legible on dark glass
+        if v_val < 0.22:
+            continue
+        # Boost slightly muted colors so cava bars look crisp
+        if s_val > 0.12 and v_val < 0.45:
+            r2, g2, b2 = colorsys.hsv_to_rgb(h_val, min(1.0, s_val * 1.15), 0.55)
+            r, g, b = int(r2 * 255), int(g2 * 255), int(b2 * 255)
+            v_val = 0.55
+        candidates.append((v_val, s_val, f"#{r:02x}{g:02x}{b:02x}"))
+
+    # Deduplicate while preserving variety
+    seen: set[str] = set()
+    unique: list[tuple[float, float, str]] = []
+    for item in candidates:
+        if item[2] not in seen:
+            seen.add(item[2])
+            unique.append(item)
+
+    if len(unique) >= count:
+        picked = sorted(unique[:count], key=lambda x: (x[0], x[1]))
+        return [c[2] for c in picked]
+
+    # Fallback: build a smooth ramp from the primary accent color
+    hex_acc, _, _ = analyze_image(path)
+    ar = int(hex_acc[0:2], 16) / 255.0
+    ag = int(hex_acc[2:4], 16) / 255.0
+    ab = int(hex_acc[4:6], 16) / 255.0
+    h, s, _ = colorsys.rgb_to_hsv(ar, ag, ab)
+    ramp: list[str] = []
+    for i in range(count):
+        v = 0.45 + 0.50 * (i / max(1, count - 1))
+        rr, gg, bb = colorsys.hsv_to_rgb(h, max(0.35, s), v)
+        ramp.append(f"#{int(rr * 255):02x}{int(gg * 255):02x}{int(bb * 255):02x}")
+    return ramp
+
+
+def update_cava_colors(path: str) -> None:
+    cfg = Path.home() / ".config/cava/config"
+    if not cfg.exists():
+        return
+
+    grad = extract_cava_gradient(path, count=5)
+    text = cfg.read_text()
+
+    # Set gradient = 1 and gradient_color_1..5; disable gradient_color_6..8
+    text = re.sub(r"^[;\s]*gradient\s*=.*$", "gradient = 1", text, flags=re.MULTILINE)
+    for i, col in enumerate(grad, start=1):
+        pat = rf"^[;\s]*gradient_color_{i}\s*=.*$"
+        rep = f"gradient_color_{i} = '{col}'"
+        if re.search(pat, text, flags=re.MULTILINE):
+            text = re.sub(pat, rep, text, flags=re.MULTILINE)
+        else:
+            text = re.sub(r"(^gradient\s*=\s*1.*$)", rf"\1\n{rep}", text, count=1, flags=re.MULTILINE)
+    for i in range(len(grad) + 1, 9):
+        text = re.sub(rf"^gradient_color_{i}\s*=", rf"; gradient_color_{i} =", text, flags=re.MULTILINE)
+
+    cfg.write_text(text)
+    subprocess.run(["pkill", "-USR1", "-x", "cava"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def update_clock_rs_color(hex_color: str) -> None:
+    """Update ~/.config/clock-rs/conf.toml color to a legible wallpaper-matched hex."""
+    conf_dir = Path.home() / ".config/clock-rs"
+    conf_dir.mkdir(parents=True, exist_ok=True)
+    conf_file = conf_dir / "conf.toml"
+
+    r = int(hex_color[0:2], 16) / 255.0
+    g = int(hex_color[2:4], 16) / 255.0
+    b = int(hex_color[4:6], 16) / 255.0
+    h, s, v = colorsys.rgb_to_hsv(r, g, b)
+    # Keep clock digits bright and crisp on translucent dark Kitty
+    rr, gg, bb = colorsys.hsv_to_rgb(h, min(0.85, max(0.35, s)), max(0.72, v))
+    adaptive_hex = f"#{int(rr * 255):02x}{int(gg * 255):02x}{int(bb * 255):02x}"
+
+    if conf_file.exists():
+        text = conf_file.read_text()
+        if re.search(r'^color\s*=\s*"[^"]*"', text, flags=re.MULTILINE):
+            text = re.sub(r'^color\s*=\s*"[^"]*"', f'color = "{adaptive_hex}"', text, flags=re.MULTILINE)
+        else:
+            text = f'[general]\ncolor = "{adaptive_hex}"\n' + text
+    else:
+        text = f'[general]\ncolor = "{adaptive_hex}"\ninterval = 250\nbold = true\n'
+    conf_file.write_text(text)
+
+
 def main() -> None:
     import json
     import sys
@@ -264,6 +386,8 @@ def main() -> None:
     update_waybar_colors(avg_lum, tint_rgb)
     update_swaync_colors(avg_lum, tint_rgb)
     update_rofi_colors(avg_lum, tint_rgb)
+    update_cava_colors(wp)
+    update_clock_rs_color(hex_color)
 
 
 if __name__ == "__main__":

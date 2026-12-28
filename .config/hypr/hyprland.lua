@@ -46,9 +46,7 @@ local menu = "rofi"
 -- Or execute your favorite apps at launch like this:
 
 hl.on("hyprland.start", function()
-	hl.exec_cmd("[workspace 1] " .. terminal)
-	hl.exec_cmd("[workspace 1] " .. browser)
-	hl.exec_cmd("[workspace 1] " .. fileManager)
+	hl.exec_cmd("sh -c 'sleep 0.8 && ~/.config/hypr/scripts/ws1-autostart.sh'")
 	hl.exec_cmd("env GTK3_MODULES=" .. os.getenv("HOME") .. "/.config/waybar/scripts/libwaybar_pacman.so waybar")
 	hl.exec_cmd("hyprsunset -t 6500")
 	hl.exec_cmd("hypridle")

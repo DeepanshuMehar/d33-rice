@@ -47,7 +47,7 @@ Review the proposed changes and [installer](install.sh), then run the installati
 ./install.sh
 ```
 
-Log out and select **Hyprland** at the login screen. Firefox opens on workspace 1. Press **Super + K** to search the shortcuts or **Super + W** to choose a wallpaper.
+Log out and select **Hyprland** at the login screen. During installation you can keep the **author's recommended Workspace 1 autostart** (`cava` with a live wallpaper gradient, `clock-rs` with adaptive wallpaper color, and **Aeri** / `ytm-rs`) or switch to a classic `kitty` + `firefox` + `thunar` startup. Press **Super + K** to search shortcuts or **Super + W** to choose a wallpaper.
 
 | Installer option | Effect |
 | --- | --- |
@@ -57,7 +57,7 @@ Log out and select **Hyprland** at the login screen. Firefox opens on workspace 
 
 ## Customization
 
-- **Wallpaper** · Press `Super + W` to pick an image or `Super + Shift + W` for a random one. The active window border picks up an accent from the wallpaper. Waybar switches between black and white text for contrast.
+- **Wallpaper** · Press `Super + W` to pick an image or `Super + Shift + W` for a random one. The active window border picks up an accent from the wallpaper, Waybar switches between black and white text for contrast, `cava` updates its 5-stop bar gradient live, and `clock-rs` writes an adaptive hex color to `~/.config/clock-rs/conf.toml`.
 - **Themes** · Press `Super + Alt + T` to manage presets for Hyprland, Waybar, Rofi, SwayNC and wlogout. Use `Super + Shift + T` to switch presets from Rofi.
 - **Waybar** · The three glass panels show workspace app icons, MPRIS playback controls and a system tray. Clicking **Wi-Fi**, **Bluetooth**, **Volume**, **Mic** (right-click) or **Weather** opens a Rofi dropdown anchored directly below that icon. All dropdowns inherit the active Theme Manager palette via `~/.config/rofi/theme-switcher/theme.rasi`.
 - **The Last Stand** · The native GTK3 module `libwaybar_pacman.so` animates live widgets without taking screenshots or restarting Waybar. Adjust it in `~/.config/waybar/pacman-last-stand.conf`.
@@ -160,7 +160,7 @@ ps -C Hyprland,swaync,waybar,hyprsunset,awww-daemon -o pid,comm,rss --sort=-rss
 | [Waybar](.config/waybar/) | Panel layout, glass styling, indicators and Easter egg |
 | [Rofi](.config/rofi/) | Launcher, emoji, clipboard and wallpaper menus |
 | [SwayNC](.config/swaync/) and [wlogout](.config/wlogout/) | Notifications, quick settings and power menu |
-| [Kitty](.config/kitty/) and [Fastfetch](.config/fastfetch/) | Terminal shortcuts and system information |
+| [Kitty](.config/kitty/), [cava](.config/cava/), [clock-rs](.config/clock-rs/) and [Fastfetch](.config/fastfetch/) | Terminal shortcuts, audio visualizer gradient, adaptive clock and system info |
 | [GTK 3](.config/gtk-3.0/) and [GTK 4](.config/gtk-4.0/) | Dark theme and JetBrainsMono Nerd Font settings |
 | [Theme Manager](.local/share/hypr-theme-manager/) and [launchers](.local/bin/) | Theme profiles, GUI and quick switcher |
 

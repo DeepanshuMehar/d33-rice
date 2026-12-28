@@ -55,7 +55,7 @@ if [ "$SKIP_PACKAGES" = false ]; then
         # Launcher, clipboard, screenshots & OCR
         rofi rofi-emoji cliphist wl-clipboard grim slurp tesseract tesseract-data-eng
         # Desktop apps & utilities
-        kitty thunar firefox yazi fastfetch pavucontrol brightnessctl playerctl
+        kitty thunar firefox yazi fastfetch pavucontrol brightnessctl playerctl cava imagemagick
         networkmanager network-manager-applet blueman power-profiles-daemon ananicy-cpp
         pacman-contrib libnotify ffmpeg
         # Theme & fonts
@@ -91,7 +91,7 @@ fi
 echo "==> Backing up existing configs to: $BACKUP_DIR"
 run mkdir -p "$BACKUP_DIR" "$HOME/.config" "$HOME/.local/bin" "$HOME/.local/share" "$HOME/Pictures/Screenshots" "$HOME/Pictures/wallpapers"
 
-for item in hypr waybar rofi swaync kitty wlogout fastfetch gtk-3.0 gtk-4.0; do
+for item in hypr waybar rofi swaync kitty wlogout fastfetch gtk-3.0 gtk-4.0 cava clock-rs; do
     if [ -e "$HOME/.config/$item" ]; then
         run cp -a "$HOME/.config/$item" "$BACKUP_DIR/"
     fi
@@ -99,7 +99,7 @@ done
 
 # Copy rice configs & bundled Theme Manager
 echo "==> Deploying .config files..."
-for d in hypr waybar rofi swaync kitty wlogout fastfetch gtk-3.0 gtk-4.0; do
+for d in hypr waybar rofi swaync kitty wlogout fastfetch gtk-3.0 gtk-4.0 cava clock-rs; do
     if [ -d "$REPO_DIR/.config/$d" ]; then
         run mkdir -p "$HOME/.config/$d"
         run cp -a "$REPO_DIR/.config/$d/." "$HOME/.config/$d/"
@@ -123,6 +123,36 @@ if [ "$DRY_RUN" = false ]; then
         "$HOME/.config/waybar/scripts/"*.sh \
         "$HOME/.config/waybar/scripts/"*.py \
         "$HOME/.config/rofi/"*/*.sh 2>/dev/null || true
+fi
+
+# Author's recommended Workspace 1 autostart prompt
+if [ "$DRY_RUN" = false ] && [ -t 0 ]; then
+    echo ""
+    echo "==> Workspace 1 Autostart (Author's Recommended)"
+    echo "    Launches: cava (wallpaper gradient) + clock-rs (adaptive color) + Aeri (ytm-rs)"
+    read -r -p "    Keep this Workspace 1 autostart setup? [Y/n]: " ws1_reply
+    case "${ws1_reply:-Y}" in
+        [nN]|[nN][oO])
+            cat > "$HOME/.config/hypr/scripts/ws1-autostart.sh" <<'EOF'
+#!/usr/bin/env bash
+# Classic Workspace 1 autostart (customized during install)
+hyprctl eval 'hl.dispatch(hl.dsp.exec("[workspace 1] kitty"))' >/dev/null 2>&1 || true
+hyprctl eval 'hl.dispatch(hl.dsp.exec("[workspace 1] firefox"))' >/dev/null 2>&1 || true
+hyprctl eval 'hl.dispatch(hl.dsp.exec("[workspace 1] thunar"))' >/dev/null 2>&1 || true
+EOF
+            chmod +x "$HOME/.config/hypr/scripts/ws1-autostart.sh"
+            echo "    Switched Workspace 1 autostart to kitty + firefox + thunar."
+            ;;
+        *)
+            echo "    Keeping author's recommended Workspace 1 autostart."
+            if ! command -v clock-rs >/dev/null 2>&1 && [ ! -x "$HOME/.cargo/bin/clock-rs" ]; then
+                echo "    Tip: install clock-rs with: cargo install clock-rs"
+            fi
+            if ! command -v ytm-rs >/dev/null 2>&1 && [ ! -x "$HOME/.local/bin/ytm-rs" ]; then
+                echo "    Tip: install Aeri (ytm-rs) into ~/.local/bin/ytm-rs if you want the music pane."
+            fi
+            ;;
+    esac
 fi
 
 # Compile the live GTK3 Waybar Pac-Man module
