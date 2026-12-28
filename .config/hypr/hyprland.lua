@@ -354,7 +354,7 @@ hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local
 hl.bind(mainMod .. " + ALT + T", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/hypr-theme-manager"))
 hl.bind(
 	mainMod .. " + ALT + C",
-	hl.dsp.exec_cmd("kitty --single-instance --class fend --title fend -e " .. os.getenv("HOME") .. "/.local/bin/fend")
+	hl.dsp.exec_cmd("kitty --single-instance --instance-group fend --class fend --title fend -e " .. os.getenv("HOME") .. "/.local/bin/fend")
 )
 
 -- pseudotile
@@ -452,7 +452,7 @@ hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tru
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 hl.bind(
 	"XF86Calculator",
-	hl.dsp.exec_cmd("kitty --single-instance --class fend --title fend -e " .. os.getenv("HOME") .. "/.local/bin/fend")
+	hl.dsp.exec_cmd("kitty --single-instance --instance-group fend --class fend --title fend -e " .. os.getenv("HOME") .. "/.local/bin/fend")
 )
 
 --------------------------------
@@ -601,16 +601,16 @@ hl.window_rule({
 	no_blur = true,
 })
 
--- Forwarded Kitty windows share a PID; match dashboard titles for placement.
+-- Isolate dashboard Kitty instances by class so normal terminals stay on the active workspace.
 hl.window_rule({
     name = "dashboard-terminals",
-    match = { class = "^kitty$", initial_title = "^(cava|clock-rs)$" },
+    match = { class = "^(kitty-cava|kitty-clock)$" },
     workspace = "1",
 })
 
 -- Mini window rules
 hl.window_rule({
-	match = { class = "kitty" },
+	match = { class = "^(kitty|kitty-cava|kitty-clock)$" },
 	opacity = "0.90 override 0.90",
 	rounding = 15,
 	no_blur = false,

@@ -41,6 +41,8 @@
     "window-rewrite-default": "",
     "window-rewrite": {
       "class<kitty>": "",
+      "class<kitty-cava>": "",
+      "class<kitty-clock>": "",
       "class<firefox>": "󰈹",
       "class<chromium>": "",
       "class<thunar>": "󰉋",

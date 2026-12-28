@@ -22,10 +22,10 @@ wait_window() {
     has_window "$condition"
 }
 
-if ! has_window 'w.title == "cava" and w.workspace and w.workspace.id == 1'; then
-    hyprctl eval 'hl.exec_cmd("kitty --single-instance --title cava -e cava", {workspace="1"})'
+if ! has_window 'w.class == "kitty-cava"'; then
+    hyprctl eval 'hl.exec_cmd("kitty --single-instance --instance-group dashboard --class kitty-cava --title cava -e cava", {workspace="1"})'
 fi
-wait_window 'w.title == "cava" and w.workspace and w.workspace.id == 1' || :
+wait_window 'w.class == "kitty-cava"' || :
 
 if [[ -x $HOME/.local/bin/ytm-rs ]] || command -v ytm-rs >/dev/null; then
     if ! has_window 'w.class == "ytm-rs"'; then
@@ -37,7 +37,7 @@ if [[ -x $HOME/.local/bin/ytm-rs ]] || command -v ytm-rs >/dev/null; then
 fi
 
 if [[ -x $HOME/.cargo/bin/clock-rs ]] || command -v clock-rs >/dev/null; then
-    if ! has_window 'w.title == "clock-rs" and w.workspace and w.workspace.id == 1'; then
-        hyprctl eval 'hl.exec_cmd([[if command -v clock-rs >/dev/null; then exec kitty --single-instance --title clock-rs -e clock-rs; else exec kitty --single-instance --title clock-rs -e "$HOME/.cargo/bin/clock-rs"; fi]], {workspace="1"})'
+    if ! has_window 'w.class == "kitty-clock"'; then
+        hyprctl eval 'hl.exec_cmd([[if command -v clock-rs >/dev/null; then exec kitty --single-instance --instance-group dashboard --class kitty-clock --title clock-rs -e clock-rs; else exec kitty --single-instance --instance-group dashboard --class kitty-clock --title clock-rs -e "$HOME/.cargo/bin/clock-rs"; fi]], {workspace="1"})'
     fi
 fi
