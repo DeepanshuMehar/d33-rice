@@ -175,6 +175,19 @@ ps -C Hyprland,swaync,waybar,hyprsunset,awww-daemon -o pid,comm,rss --sort=-rss
 | [GTK 3](.config/gtk-3.0/) and [GTK 4](.config/gtk-4.0/) | Dark theme and JetBrainsMono Nerd Font settings |
 | [Theme Manager](.local/share/hypr-theme-manager/) and [launchers](.local/bin/) | Theme profiles, GUI and quick switcher |
 
+## Recommended apps
+
+Optional GUI companions that pair well with this rice:
+
+- **[Aeri (`ytm-rs`)](https://github.com/grapedjuice/aeri)** — YouTube Music player used in the right pane of the Workspace 1 music dashboard (`~/.config/hypr/hyprland.lua` already includes the `0.84` frosted-glass rule for `class = "^ytm-rs$"`).
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/grapedjuice/aeri/main/linux/install.sh | sh
+  ```
+- **Stacer** — Linux System Optimizer and Monitoring GUI (startup services, cache/log cleanup, and resource dashboard).
+  ```bash
+  yay -S --needed stacer-bin
+  ```
+
 ## Restore configs
 
 To remove **only the Waybar Easter egg**, run the bundled script.
@@ -194,4 +207,4 @@ To return to your previous configuration, log out of Hyprland and use another se
 
 - Base dotfiles & Lua structure inspired by [LUCKYS1NGHH/dotfiles](https://github.com/LUCKYS1NGHH/dotfiles)
 - Core Wayland/desktop stack: [Hyprland](https://github.com/hyprwm/Hyprland), [Waybar](https://github.com/Alexays/Waybar), [SwayNC](https://github.com/ErikReider/SwayNotificationCenter), [Rofi](https://github.com/davatorium/rofi), [Kitty](https://github.com/kovidgoyal/kitty), [wlogout](https://github.com/ArtsyMacaw/wlogout), and [awww](https://codeberg.org/LGFae/awww)
-- Dashboard & system utilities: [cava](https://github.com/karlstav/cava), [clock-rs](https://crates.io/crates/clock-rs), Aeri (`ytm-rs`), [ananicy-cpp](https://gitlab.com/ananicy-cpp/ananicy-cpp), [cachyos-ananicy-rules](https://github.com/CachyOS/ananicy-rules), and [JetBrainsMono Nerd Font](https://www.nerdfonts.com/)
+- Dashboard & system utilities: [cava](https://github.com/karlstav/cava), [clock-rs](https://crates.io/crates/clock-rs), [Aeri (`ytm-rs`)](https://github.com/grapedjuice/aeri), [ananicy-cpp](https://gitlab.com/ananicy-cpp/ananicy-cpp), [cachyos-ananicy-rules](https://github.com/CachyOS/ananicy-rules), and [JetBrainsMono Nerd Font](https://www.nerdfonts.com/)
