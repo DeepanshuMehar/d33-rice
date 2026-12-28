@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
 """Update Hyprland border/acrylic tint and Liquid Glass contrast (Waybar, SwayNC, Rofi) from current wallpaper."""
 
+import argparse
 import colorsys
+import fcntl
+import hashlib
+import json
+import tempfile
+import sys
+import shutil
 import os
 import re
 import subprocess
@@ -16,7 +23,7 @@ except ImportError:
 
 def get_current_wallpaper() -> str | None:
     try:
-        out = subprocess.check_output(["awww", "query"], text=True, stderr=subprocess.DEVNULL)
+        out = subprocess.check_output(["awww", "query"], text=True, stderr=subprocess.DEVNULL, timeout=2)
         m = re.search(r"currently displaying:\s*image:\s*(.+)", out)
         if m:
             path = m.group(1).strip()
@@ -27,27 +34,49 @@ def get_current_wallpaper() -> str | None:
     return None
 
 
-def _magick_pixels(path: str, args: list[str]) -> list[tuple[int, int, int]]:
-    out = subprocess.check_output(["magick", path, *args, "txt:-"], text=True, stderr=subprocess.DEVNULL)
-    pixels: list[tuple[int, int, int]] = []
-    for line in out.splitlines():
-        m = re.search(r"\((\d+),(\d+),(\d+)\)", line)
-        if m:
-            pixels.append((int(m.group(1)), int(m.group(2)), int(m.group(3))))
-    return pixels
+def write_changed(path, content):
+    # Resolve symlinks so atomically replacing a managed dotfile keeps its link.
+    path = path.resolve()
+    if path.exists() and path.read_bytes() == content.encode():
+        return False
+    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as out:
+        tmp = Path(out.name)
+        try:
+            out.write(content)
+            out.flush()
+            if path.exists():
+                os.chmod(tmp, path.stat().st_mode)
+            os.replace(tmp, path)
+        finally:
+            tmp.unlink(missing_ok=True)
+    return True
 
 
-def analyze_image(path: str) -> tuple[str, float, tuple[int, int, int]]:
+def analyze_image(path):
     if Image is not None:
-        img = Image.open(path).convert("RGB")
+        with Image.open(path) as source:
+            img = source.convert("RGB")
         w, h = img.size
-        top_strip = img.crop((0, 0, w, max(1, h // 8))).resize((64, 16))
-        pixels_top = list(top_strip.get_flattened_data() if hasattr(top_strip, "get_flattened_data") else top_strip.getdata())
+        top = img.crop((0, 0, w, max(1, h // 8))).resize((64, 16))
         small = img.resize((48, 48))
+        pixels_top = list(top.get_flattened_data() if hasattr(top, "get_flattened_data") else top.getdata())
         small_pixels = list(small.get_flattened_data() if hasattr(small, "get_flattened_data") else small.getdata())
+        quant = img.resize((64, 64)).quantize(colors=12, method=Image.Quantize.MEDIANCUT)
+        palette = quant.getpalette()
+        raw_colors = [tuple(palette[i*3:i*3+3]) for _, i in sorted(quant.getcolors(), reverse=True)]
     else:
-        pixels_top = _magick_pixels(path, ["-gravity", "North", "-crop", "100%x12%+0+0", "+repage", "-resize", "32x8!"])
-        small_pixels = _magick_pixels(path, ["-resize", "32x32!"])
+        cmd = ["magick", str(path) + "[0]", "-alpha", "off", "-colorspace", "sRGB", "-depth", "8"]
+        for args in (["-gravity", "North", "-crop", "100%x12%+0+0", "+repage", "-resize", "32x8!"],
+                     ["-resize", "32x32!"], ["-resize", "48x48!", "-colors", "12", "-unique-colors"]):
+            cmd.extend(["(", "+clone", *args, "-write", "txt:-", "+delete", ")"])
+        raw = subprocess.check_output([*cmd, "null:"], text=True, timeout=45)
+        groups = raw.split("# ImageMagick pixel enumeration:")[1:]
+        pixels_top, small_pixels, raw_colors = [
+            [tuple(map(int, rgb)) for rgb in re.findall(r"\((\d+),(\d+),(\d+)\)", group)]
+            for group in groups
+        ]
+        if not all((pixels_top, small_pixels, raw_colors)):
+            raise ValueError("Could not read wallpaper pixels")
 
     avg_lum = sum(0.299 * r + 0.587 * g + 0.114 * b for r, g, b in pixels_top) / max(1, len(pixels_top))
 
@@ -66,40 +95,24 @@ def analyze_image(path: str) -> tuple[str, float, tuple[int, int, int]]:
     tint_b = int(238 * 0.78 + best_rgb[2] * 0.22)
 
     hex_color = f"{best_rgb[0]:02x}{best_rgb[1]:02x}{best_rgb[2]:02x}"
-    return hex_color, avg_lum, (tint_r, tint_g, tint_b)
+    return [hex_color, avg_lum, [tint_r, tint_g, tint_b], extract_cava_gradient(raw_colors, hex_color)]
 
 
-def update_hypr_colors(hex_color: str, tint_rgb: tuple[int, int, int], is_bright: bool) -> None:
+def hypr_colors(hex_color, tint_rgb, is_bright):
     tint_alpha = "1c" if is_bright else "14"
     acrylic_tint = f"{tint_rgb[0]:02x}{tint_rgb[1]:02x}{tint_rgb[2]:02x}{tint_alpha}"
     colors_lua = Path.home() / ".config/hypr/colors.lua"
     if colors_lua.exists():
         text = colors_lua.read_text()
-        text = re.sub(
-            r'active_border\s*=\s*"[^"]*"',
-            f'active_border   = "rgba({hex_color}ff)"',
-            text,
-        )
-        if "acrylic_tint" in text:
-            text = re.sub(
-                r'acrylic_tint\s*=\s*"[^"]*"',
-                f'acrylic_tint    = "rgba({acrylic_tint})"',
-                text,
-            )
-        colors_lua.write_text(text)
-
-    for key, val in [
-        ("general:col.active_border", f"rgba({hex_color}ff)"),
-        ("decoration:blur:acrylic:tint", f"rgba({acrylic_tint})"),
-    ]:
-        subprocess.run(
-            ["hyprctl", "keyword", key, val],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
+        neutral = 118 if is_bright else 55
+        muted = "".join(f"{round(neutral * .78 + int(hex_color[i:i+2], 16) * .22):02x}" for i in (0, 2, 4))
+        for key, value in (("active_border", hex_color + "ff"), ("inactive_border", muted + "99"), ("acrylic_tint", acrylic_tint)):
+            text = re.sub(rf'(?m)^([ \t]*{key}[ \t]*=[ \t]*)"[^"]*"', rf'\g<1>"rgba({value})"', text)
+        config = 'hl.config({general={col={active_border="rgba(%sff)",inactive_border="rgba(%s99)"}},decoration={blur={acrylic={tint="rgba(%s)"}}}})'
+        return colors_lua, text, ["hyprctl", "eval", config % (hex_color, muted, acrylic_tint)]
 
 
-def update_waybar_colors(avg_lum: float, tint_rgb: tuple[int, int, int]) -> None:
+def waybar_colors(avg_lum: float, tint_rgb: tuple[int, int, int]):
     colors_css = Path.home() / ".config/waybar/colors.css"
     if not colors_css.exists():
         return
@@ -148,15 +161,10 @@ def update_waybar_colors(avg_lum: float, tint_rgb: tuple[int, int, int]) -> None
         else:
             new_lines.append(line)
 
-    colors_css.write_text("\n".join(new_lines) + "\n")
-    subprocess.run(["pkill", "-x", "waybar"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    time.sleep(0.20)
-    env = os.environ.copy()
-    env["GTK3_MODULES"] = str(Path.home() / ".config/waybar/scripts/libwaybar_pacman.so")
-    subprocess.Popen(["waybar"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    return colors_css, "\n".join(new_lines) + "\n", None
 
 
-def update_swaync_colors(avg_lum: float, tint_rgb: tuple[int, int, int]) -> None:
+def swaync_colors(avg_lum: float, tint_rgb: tuple[int, int, int]):
     colors_css = Path.home() / ".config/swaync/colors.css"
     if not colors_css.exists():
         return
@@ -208,11 +216,10 @@ def update_swaync_colors(avg_lum: float, tint_rgb: tuple[int, int, int]) -> None
         else:
             new_lines.append(line)
 
-    colors_css.write_text("\n".join(new_lines) + "\n")
-    subprocess.run(["swaync-client", "-rs"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return colors_css, "\n".join(new_lines) + "\n", ["swaync-client", "-rs"]
 
 
-def update_rofi_colors(avg_lum: float, tint_rgb: tuple[int, int, int]) -> None:
+def rofi_colors(avg_lum: float, tint_rgb: tuple[int, int, int]):
     rasi = Path.home() / ".config/rofi/applauncher/assets/onedark.rasi"
     if not rasi.exists():
         return
@@ -258,24 +265,10 @@ def update_rofi_colors(avg_lum: float, tint_rgb: tuple[int, int, int]) -> None:
             "    urgent:             #E86763FF;\n"
             "}\n"
         )
-    rasi.write_text(content)
+    return rasi, content, None
 
 
-def extract_cava_gradient(path: str, count: int = 5) -> list[str]:
-    """Extract a 5-stop bottom-to-top hex gradient from the wallpaper."""
-    raw_colors: list[tuple[int, int, int]] = []
-    if Image is not None:
-        img = Image.open(path).convert("RGB").resize((64, 64))
-        quant = img.quantize(colors=12, method=Image.Quantize.MEDIANCUT)
-        palette = quant.getpalette() or []
-        counts = quant.getcolors() or []
-        for _freq, idx in sorted(counts, reverse=True):
-            base = idx * 3
-            if base + 2 < len(palette):
-                raw_colors.append((palette[base], palette[base + 1], palette[base + 2]))
-    else:
-        raw_colors = _magick_pixels(path, ["-resize", "48x48!", "-colors", "12", "-unique-colors"])
-
+def extract_cava_gradient(raw_colors, hex_acc, count=5):
     candidates: list[tuple[float, float, str]] = []
     for r, g, b in raw_colors:
         h_val, s_val, v_val = colorsys.rgb_to_hsv(r / 255.0, g / 255.0, b / 255.0)
@@ -302,7 +295,6 @@ def extract_cava_gradient(path: str, count: int = 5) -> list[str]:
         return [c[2] for c in picked]
 
     # Fallback: build a smooth ramp from the primary accent color
-    hex_acc, _, _ = analyze_image(path)
     ar = int(hex_acc[0:2], 16) / 255.0
     ag = int(hex_acc[2:4], 16) / 255.0
     ab = int(hex_acc[4:6], 16) / 255.0
@@ -315,12 +307,18 @@ def extract_cava_gradient(path: str, count: int = 5) -> list[str]:
     return ramp
 
 
-def update_cava_colors(path: str) -> None:
+def cava_signal(signal):
+    args = ["pkill", signal, "-u", str(os.getuid())]
+    if os.getenv("HYPRLAND_INSTANCE_SIGNATURE"):
+        args.extend(["--env", "HYPRLAND_INSTANCE_SIGNATURE=" + os.environ["HYPRLAND_INSTANCE_SIGNATURE"]])
+    return [*args, "-x", "cava"]
+
+
+def cava_colors(grad):
     cfg = Path.home() / ".config/cava/config"
     if not cfg.exists():
         return
 
-    grad = extract_cava_gradient(path, count=5)
     text = cfg.read_text()
 
     # Set gradient = 1 and gradient_color_1..5; disable gradient_color_6..8
@@ -335,11 +333,10 @@ def update_cava_colors(path: str) -> None:
     for i in range(len(grad) + 1, 9):
         text = re.sub(rf"^gradient_color_{i}\s*=", rf"; gradient_color_{i} =", text, flags=re.MULTILINE)
 
-    cfg.write_text(text)
-    subprocess.run(["pkill", "-USR1", "-x", "cava"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return cfg, text, cava_signal("-USR2")
 
 
-def update_clock_rs_color(hex_color: str) -> None:
+def clock_rs_color(hex_color: str):
     """Update ~/.config/clock-rs/conf.toml color to a legible wallpaper-matched hex."""
     conf_dir = Path.home() / ".config/clock-rs"
     conf_dir.mkdir(parents=True, exist_ok=True)
@@ -361,34 +358,147 @@ def update_clock_rs_color(hex_color: str) -> None:
             text = f'[general]\ncolor = "{adaptive_hex}"\n' + text
     else:
         text = f'[general]\ncolor = "{adaptive_hex}"\ninterval = 250\nbold = true\n'
-    conf_file.write_text(text)
+    return conf_file, text, None
 
 
-def main() -> None:
-    import json
-    import sys
+def apply_updates(updates):
+    originals = {}
+    reloads = []
+    try:
+        for update in filter(None, updates):
+            path, content, command = update
+            old = path.read_text() if path.exists() else None
+            if old == content:
+                continue
+            write_changed(path, content)
+            originals[path] = old
+            if command:
+                reloads.append(command)
+    except OSError:
+        for path, old in reversed(originals.items()):
+            if old is None:
+                path.unlink(missing_ok=True)
+            else:
+                write_changed(path, old)
+        raise
+    for command in reloads:
+        if shutil.which(command[0]):
+            subprocess.run(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
 
-    state_file = Path.home() / ".config/hypr-theme-manager/state.json"
-    if state_file.exists():
+
+def cava_fps(supplies=Path("/sys/class/power_supply")):
+    runtime = os.getenv("XDG_RUNTIME_DIR")
+    session = os.getenv("HYPRLAND_INSTANCE_SIGNATURE")
+    if runtime and session and (Path(runtime) / "hypr" / session / "rice-effects-off").exists():
+        return 30
+    discharging = False
+    for device in supplies.glob("*"):
         try:
-            state = json.loads(state_file.read_text())
-            if not state.get("adaptive_wallpaper_tint", False):
-                return
-        except Exception:
-            pass
+            if (device / "scope").exists() and (device / "scope").read_text().strip() == "Device":
+                continue
+            if (device / "type").read_text().strip() == "Battery":
+                discharging |= (device / "status").read_text().strip() == "Discharging"
+            elif (device / "online").read_text().strip() == "1":
+                return 60
+        except OSError:
+            continue
+    return 30 if discharging else 60
 
-    wp = sys.argv[1] if len(sys.argv) > 1 else get_current_wallpaper()
-    if not wp or not os.path.isfile(wp):
-        return
-    hex_color, avg_lum, tint_rgb = analyze_image(wp)
-    is_bright = avg_lum > 145
-    update_hypr_colors(hex_color, tint_rgb, is_bright)
-    update_waybar_colors(avg_lum, tint_rgb)
-    update_swaync_colors(avg_lum, tint_rgb)
-    update_rofi_colors(avg_lum, tint_rgb)
-    update_cava_colors(wp)
-    update_clock_rs_color(hex_color)
+
+def sync_cava_fps():
+    cfg = Path.home() / ".config/cava/config"
+    if cfg.exists():
+        content, count = re.subn(r"(?m)^([ \t]*framerate[ \t]*=[ \t]*)\d+",
+                                 lambda m: m[1] + str(cava_fps()), cfg.read_text(), count=1)
+        if count and write_changed(cfg, content):
+            subprocess.run(cava_signal("-USR1"), check=False)
+
+
+def valid_palette(p):
+    return (isinstance(p, list) and len(p) == 4 and isinstance(p[0], str)
+            and re.fullmatch("[a-fA-F0-9]{6}", p[0]) and isinstance(p[1], (float, int))
+            and 0 <= p[1] <= 255 and isinstance(p[2], list) and len(p[2]) == 3
+            and all(type(x) is int and 0 <= x <= 255 for x in p[2])
+            and isinstance(p[3], list) and len(p[3]) == 5
+            and all(isinstance(x, str) and re.fullmatch("#[a-fA-F0-9]{6}", x) for x in p[3]))
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("wallpaper", nargs="?")
+    parser.add_argument("--refresh", action="store_true")
+    parser.add_argument("--wait", action="store_true", help="wait briefly for the login wallpaper")
+    parser.add_argument("--sync-cava-fps", action="store_true", help="apply the current power budget")
+    args = parser.parse_args()
+    started = time.monotonic_ns()
+    cache = Path(os.getenv("XDG_CACHE_HOME") or Path.home() / ".cache") / "d33-rice/palettes"
+    cache.mkdir(parents=True, exist_ok=True)
+    with (cache / "apply.lock").open("a+") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if args.sync_cava_fps:
+            sync_cava_fps()
+            return
+        lock.seek(0)
+        # Ignore an older waiter that acquired the lock after a newer request.
+        session = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
+        previous = lock.read().split()
+        if len(previous) == 2 and previous[0] == session and previous[1].isdigit() and int(previous[1]) > started:
+            return
+        lock.seek(0)
+        lock.truncate()
+        lock.write(f"{session} {started}")
+        lock.flush()
+        state_file = Path.home() / ".config/hypr-theme-manager/state.json"
+        state = state_file.read_bytes() if state_file.exists() else b"{}"
+        settings = json.loads(state)
+        if not isinstance(settings, dict):
+            raise ValueError("Invalid theme manager settings")
+        if state_file.exists() and not settings.get("adaptive_wallpaper_tint", False):
+            return
+        wp = args.wallpaper or get_current_wallpaper()
+        if args.wait and not wp:
+            for _ in range(12):
+                time.sleep(.15)
+                wp = get_current_wallpaper()
+                if wp:
+                    break
+        if not wp:
+            return
+        path = Path(wp).resolve(strict=True)
+        stat = path.stat()
+        if Image:
+            backend = Image.__version__
+        else:
+            magick = shutil.which("magick")
+            if not magick:
+                raise ValueError("Install Pillow or ImageMagick for wallpaper colors")
+            backend = f"magick-{Path(magick).stat().st_mtime_ns}"
+        signature = [str(path), stat.st_size, stat.st_mtime_ns, stat.st_ino, stat.st_ctime_ns,
+                     hashlib.sha256(state).hexdigest(), hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+                     backend]
+        entry = cache / (hashlib.sha256(json.dumps(signature).encode()).hexdigest() + ".json")
+        try:
+            data = json.loads(entry.read_bytes()) if not args.refresh else None
+        except (FileNotFoundError, ValueError):
+            data = None
+        if not valid_palette(data):
+            data = analyze_image(path)
+            if not valid_palette(data):
+                raise ValueError("Invalid wallpaper palette")
+            write_changed(entry, json.dumps(data))
+        if stat.st_ctime_ns != path.stat().st_ctime_ns or (not args.wallpaper and get_current_wallpaper() != wp):
+            return
+        if state_file.exists() and state_file.read_bytes() != state:
+            return
+        accent, lum, tint, gradient = data
+        updates = [hypr_colors(accent, tint, lum > 145), waybar_colors(lum, tint),
+                   swaync_colors(lum, tint), rofi_colors(lum, tint),
+                   cava_colors(gradient), clock_rs_color(accent)]
+        apply_updates(updates)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        sys.exit(f"wallpaper-theme: {error}")

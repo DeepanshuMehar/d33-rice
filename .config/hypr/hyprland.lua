@@ -31,7 +31,7 @@ hl.monitor({
 ---------------------
 
 -- Set programs that you use
-local terminal = "kitty"
+local terminal = "kitty --single-instance"
 local fileManager = "thunar"
 local browser = "firefox"
 local menu = "rofi"
@@ -46,8 +46,8 @@ local menu = "rofi"
 -- Or execute your favorite apps at launch like this:
 
 hl.on("hyprland.start", function()
-	hl.exec_cmd("sh -c 'sleep 0.8 && ~/.config/hypr/scripts/ws1-autostart.sh'")
-	hl.exec_cmd("env GTK3_MODULES=" .. os.getenv("HOME") .. "/.config/waybar/scripts/libwaybar_pacman.so waybar")
+	hl.exec_cmd("~/.config/hypr/scripts/ws1-autostart.sh")
+	hl.exec_cmd("~/.config/waybar/scripts/session-waybar.sh")
 	hl.exec_cmd("hyprsunset -t 6500")
 	hl.exec_cmd("hypridle")
 	hl.exec_cmd("awww-daemon")
@@ -55,7 +55,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("wl-paste --type image --watch cliphist -max-items 2000 store")
 	hl.exec_cmd("swaync")
 	hl.exec_cmd("sh -c 'warp-cli connect >/dev/null 2>&1; warp-taskbar'")
-	hl.exec_cmd("sh -c 'sleep 1 && python3 ~/.config/hypr/scripts/wallpaper-theme.py'")
+	hl.exec_cmd("python3 ~/.config/hypr/scripts/wallpaper-theme.py --wait")
 end)
 
 -------------------------------
@@ -203,7 +203,7 @@ hl.curve("bounce", { type = "bezier", points = { { 0.05, 0.5 }, { 0.1, 1.1 } } }
 hl.animation({ leaf = "global", enabled = true, speed = 1, bezier = "default" })
 hl.animation({ leaf = "border", enabled = true, speed = 5.35, bezier = "easeOutQuint" })
 hl.animation({ leaf = "windows", enabled = true, speed = 4.8, bezier = "easeOutQuint", style = "popin 85%" })
-hl.animation({ leaf = "windowsIn", enabled = true, speed = 3.5, bezier = "bounce", style = "popin 70%" })
+hl.animation({ leaf = "windowsIn", enabled = true, speed = 1.5, bezier = "easeOutQuint", style = "popin 95%" })
 hl.animation({ leaf = "windowsOut", enabled = true, speed = 3.2, bezier = "bounce", style = "popin 60%" })
 hl.animation({ leaf = "fadeIn", enabled = true, speed = 1.70, bezier = "almostLinear" })
 hl.animation({ leaf = "fadeOut", enabled = true, speed = 1.5, bezier = "almostLinear" })
@@ -336,10 +336,10 @@ hl.bind(mainMod .. " + ALT + L", hl.dsp.exec_cmd("hyprlock"))
 hl.bind(
 	mainMod .. " + ALT + R",
 	hl.dsp.exec_cmd(
-		"pkill waybar; env GTK3_MODULES=" .. os.getenv("HOME") .. "/.config/waybar/scripts/libwaybar_pacman.so waybar & swaync-client -rs"
+		"~/.config/waybar/scripts/session-waybar.sh reload; swaync-client -rs"
 	)
 )
-hl.bind(mainMod .. " + CTRL + B", hl.dsp.exec_cmd("pkill -SIGUSR1 waybar"))
+hl.bind(mainMod .. " + CTRL + B", hl.dsp.exec_cmd("pkill -SIGUSR1 -u $(id -u) --env HYPRLAND_INSTANCE_SIGNATURE=$HYPRLAND_INSTANCE_SIGNATURE -x waybar"))
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("~/.config/rofi/applauncher/launcher.sh || pkill rofi"))
 hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("~/.config/rofi/emoji/launcher.sh || pkill rofi"))
 hl.bind(mainMod .. " + CTRL + V", hl.dsp.exec_cmd("~/.config/rofi/cliphist/launcher.sh || pkill rofi"))
@@ -354,7 +354,7 @@ hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local
 hl.bind(mainMod .. " + ALT + T", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/hypr-theme-manager"))
 hl.bind(
 	mainMod .. " + ALT + C",
-	hl.dsp.exec_cmd("kitty --class fend --title fend -e " .. os.getenv("HOME") .. "/.local/bin/fend")
+	hl.dsp.exec_cmd("kitty --single-instance --class fend --title fend -e " .. os.getenv("HOME") .. "/.local/bin/fend")
 )
 
 -- pseudotile
@@ -376,7 +376,7 @@ hl.bind(mainMod .. " + SHIFT + down", hl.dsp.window.resize({ x = 0, y = 50, rela
 hl.bind(mainMod .. " + ALT + H", hl.dsp.window.swap({ direction = "l" }))
 hl.bind(mainMod .. " + ALT + J", hl.dsp.window.swap({ direction = "r" }))
 hl.bind(mainMod .. " + ALT + K", hl.dsp.window.swap({ direction = "u" }))
-hl.bind(mainMod .. " + ALT + L", hl.dsp.window.swap({ direction = "d" }))
+hl.bind(mainMod .. " + ALT + Down", hl.dsp.window.swap({ direction = "d" }))
 
 -- Magnifier
 
@@ -452,7 +452,7 @@ hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tru
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 hl.bind(
 	"XF86Calculator",
-	hl.dsp.exec_cmd("kitty --class fend --title fend -e " .. os.getenv("HOME") .. "/.local/bin/fend")
+	hl.dsp.exec_cmd("kitty --single-instance --class fend --title fend -e " .. os.getenv("HOME") .. "/.local/bin/fend")
 )
 
 --------------------------------
@@ -570,7 +570,7 @@ hl.layer_rule({
 	match = { namespace = "^rofi$" },
 	blur = true,
 	ignore_alpha = 0.12,
-	animation = "slidefade",
+	animation = "slide top",
 })
 hl.layer_rule({
 	name = "logout-liquid-glass",
@@ -601,10 +601,25 @@ hl.window_rule({
 	no_blur = true,
 })
 
+-- Forwarded Kitty windows share a PID; match dashboard titles for placement.
+hl.window_rule({
+    name = "dashboard-terminals",
+    match = { class = "^kitty$", initial_title = "^(cava|clock-rs)$" },
+    workspace = "1",
+})
+
 -- Mini window rules
 hl.window_rule({
 	match = { class = "kitty" },
 	opacity = "0.90 override 0.90",
+	rounding = 15,
+	no_blur = false,
+})
+
+hl.window_rule({
+	name = "aeri-glass",
+	match = { class = "^ytm-rs$" },
+	opacity = "0.84 override 0.84",
 	rounding = 15,
 	no_blur = false,
 })
@@ -621,3 +636,4 @@ hl.window_rule({
 })
 
 pcall(require, "theme_manager")
+require("effects")

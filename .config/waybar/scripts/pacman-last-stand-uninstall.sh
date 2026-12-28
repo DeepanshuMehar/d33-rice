@@ -22,7 +22,5 @@ else
     echo "Removed Last Stand files."
 fi
 
-pkill -x waybar 2>/dev/null || true
-sleep 0.3
-setsid -f waybar >/dev/null 2>&1
+"$HOME/.config/waybar/scripts/session-waybar.sh" restart
 echo "Waybar restarted."

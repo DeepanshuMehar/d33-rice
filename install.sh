@@ -136,9 +136,9 @@ if [ "$DRY_RUN" = false ] && [ -t 0 ]; then
             cat > "$HOME/.config/hypr/scripts/ws1-autostart.sh" <<'EOF'
 #!/usr/bin/env bash
 # Classic Workspace 1 autostart (customized during install)
-hyprctl eval 'hl.dispatch(hl.dsp.exec("[workspace 1] kitty"))' >/dev/null 2>&1 || true
-hyprctl eval 'hl.dispatch(hl.dsp.exec("[workspace 1] firefox"))' >/dev/null 2>&1 || true
-hyprctl eval 'hl.dispatch(hl.dsp.exec("[workspace 1] thunar"))' >/dev/null 2>&1 || true
+hyprctl eval 'hl.exec_cmd("kitty --single-instance", {workspace="1"})' >/dev/null 2>&1 || true
+hyprctl eval 'hl.exec_cmd("firefox", {workspace="1"})' >/dev/null 2>&1 || true
+hyprctl eval 'hl.exec_cmd("thunar", {workspace="1"})' >/dev/null 2>&1 || true
 EOF
             chmod +x "$HOME/.config/hypr/scripts/ws1-autostart.sh"
             echo "    Switched Workspace 1 autostart to kitty + firefox + thunar."
@@ -179,10 +179,7 @@ fi
 if [ "$NO_RESTART" = false ] && [ "$DRY_RUN" = false ] && [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
     echo "==> Reloading Hyprland and restarting Waybar..."
     hyprctl reload >/dev/null 2>&1 || true
-    rm -f "/run/user/$(id -u)/waybar-pacman.lock" "/run/user/$(id -u)/waybar-pacman.sock"
-    pkill -x waybar 2>/dev/null || true
-    sleep 0.3
-    GTK3_MODULES="$HOME/.config/waybar/scripts/libwaybar_pacman.so" setsid -f waybar >/dev/null 2>&1
+    "$HOME/.config/waybar/scripts/session-waybar.sh" restart
     pgrep -x hypridle >/dev/null 2>&1 || (command -v hypridle >/dev/null 2>&1 && setsid -f hypridle >/dev/null 2>&1) || true
 fi
 

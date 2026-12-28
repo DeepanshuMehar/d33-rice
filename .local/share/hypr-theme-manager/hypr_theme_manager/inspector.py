@@ -141,7 +141,7 @@ def inspect_system() -> SystemInfo:
             installed=bool(waybar_bin and (cfg / "waybar/config.jsonc").exists()),
             version=_run_cmd(["waybar", "-v"]).splitlines()[-1].strip() if waybar_bin else "",
             config_files=[cfg / "waybar/colors.css", cfg / "waybar/style.css"],
-            reload_method="Restart Waybar with GTK3_MODULES=libwaybar_pacman.so",
+            reload_method="Native Waybar stylesheet monitor",
             capabilities=TargetCapabilities(
                 supports_opacity=True,
                 supports_blur=True,

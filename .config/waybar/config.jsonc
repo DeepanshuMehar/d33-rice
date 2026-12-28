@@ -1,4 +1,5 @@
 {
+  "reload_style_on_change": true,
   "position": "top",
   "gtk-layer-shell": true,
   "exclusive": true,
@@ -28,8 +29,8 @@
   },
 
   "custom/cpu": {
-    "exec": "sh -c 'u=$(top -bn1 | awk \"/Cpu\\(s\\)/{printf \\\"%.0f%%\\\", \\$2+\\$4}\"); max=0; for h in /sys/class/hwmon/hwmon*; do if [ \"$(cat \"$h/name\" 2>/dev/null)\" = \"coretemp\" ]; then for f in \"$h\"/temp*_input; do v=$(cat \"$f\" 2>/dev/null || echo 0); [ \"$v\" -gt \"$max\" ] && max=$v; done; break; fi; done; if [ \"$max\" -eq 0 ]; then for z in /sys/class/thermal/thermal_zone*; do [ \"$(cat \"$z/type\" 2>/dev/null)\" = \"x86_pkg_temp\" ] && max=$(cat \"$z/temp\" 2>/dev/null || echo 0) && break; done; fi; t=$((max / 1000))\"°C\"; echo \"$t   $u\"'",
-    "interval": 3,
+    "exec": "~/.config/waybar/scripts/cpu.sh",
+    "interval": 7,
     "format": "{}",
     "tooltip-format": "CPU Hotspot Temp & Usage"
   },
@@ -69,7 +70,7 @@
     "exec": "~/.local/bin/perf-mode json",
     "return-type": "json",
     "signal": 10,
-    "interval": 10,
+    "exec-on-event": false,
     "on-click": "~/.local/bin/perf-mode toggle"
   },
 
@@ -137,7 +138,8 @@
     "exec": "~/.config/waybar/scripts/night-mode.sh",
     "return-type": "json",
     "signal": 9,
-    "interval": 5,
+    "exec-on-event": false,
+    "interval": 120,
     "on-click": "~/.config/waybar/scripts/night-mode.sh toggle",
     "on-click-right": "~/.config/waybar/scripts/night-mode.sh cycle"
   },
@@ -222,7 +224,6 @@
   },
 
   "backlight": {
-    "device": "intel_backlight",
     "format": " {percent}%",
     "tooltip": false,
     "on-scroll-up": "brightnessctl set +2%",
@@ -230,6 +231,14 @@
   },
 
   "battery": {
+    "events": {
+      "on-charging": "python3 ~/.config/hypr/scripts/wallpaper-theme.py --sync-cava-fps",
+      "on-discharging": "python3 ~/.config/hypr/scripts/wallpaper-theme.py --sync-cava-fps",
+      "on-full": "python3 ~/.config/hypr/scripts/wallpaper-theme.py --sync-cava-fps",
+      "on-plugged": "python3 ~/.config/hypr/scripts/wallpaper-theme.py --sync-cava-fps",
+      "on-unknown": "python3 ~/.config/hypr/scripts/wallpaper-theme.py --sync-cava-fps",
+      "on-not-charging": "python3 ~/.config/hypr/scripts/wallpaper-theme.py --sync-cava-fps"
+    },
     "format": "{icon}{capacity}%",
     "format-charging": "󱐋 {capacity}%",
     "format-full": " 100%",

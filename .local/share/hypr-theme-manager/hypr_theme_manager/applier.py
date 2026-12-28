@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import fcntl
+import functools
 import json
 import os
 import shutil
 import subprocess
 import tempfile
-import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -202,26 +203,8 @@ def _reload_components(affected: set[str], sysinfo: SystemInfo) -> tuple[list[st
             else:
                 reloaded.append("Hyprland")
 
-    # 2. Waybar (preserve libwaybar_pacman.so)
     if "waybar" in affected:
-        pacman_mod = Path.home() / ".config/waybar/scripts/libwaybar_pacman.so"
-        was_running = subprocess.run(["pgrep", "-x", "waybar"], capture_output=True).returncode == 0
-        if was_running:
-            subprocess.run(["pkill", "-x", "waybar"], capture_output=True)
-            time.sleep(0.25)
-            env = os.environ.copy()
-            if pacman_mod.exists():
-                env["GTK3_MODULES"] = str(pacman_mod)
-            subprocess.Popen(
-                ["waybar"],
-                env=env,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                start_new_session=True,
-            )
-            reloaded.append("Waybar (with libwaybar_pacman.so)")
-        else:
-            warnings.append("Waybar was not running; updated config will apply when started.")
+        reloaded.append("Waybar (native stylesheet monitor)")
 
     # 3. SwayNC
     if "swaync" in affected:
@@ -252,6 +235,18 @@ def _reload_components(affected: set[str], sysinfo: SystemInfo) -> tuple[list[st
     return reloaded, warnings, errors
 
 
+def serialize_palette_updates(function):
+    @functools.wraps(function)
+    def locked(*args, **kwargs):
+        cache = Path(os.getenv("XDG_CACHE_HOME") or Path.home() / ".cache") / "d33-rice/palettes"
+        cache.mkdir(parents=True, exist_ok=True)
+        with (cache / "apply.lock").open("a+") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            return function(*args, **kwargs)
+    return locked
+
+
+@serialize_palette_updates
 def apply_profile(
     profile: ThemeProfile,
     sysinfo: SystemInfo,
@@ -290,7 +285,8 @@ def apply_profile(
         for idx, w in enumerate(writes):
             if inject_failure and idx == len(writes) - 1:
                 raise RuntimeError("Injected transactional write failure for rollback verification.")
-            _atomic_write(w.path, w.content)
+            if not w.path.exists() or w.path.read_text() != w.content:
+                _atomic_write(w.path, w.content)
 
         if reload_live:
             reloaded, reload_warnings, reload_errors = _reload_components(set(affected_ids), sysinfo)
@@ -326,6 +322,7 @@ def apply_profile(
         )
 
 
+@serialize_palette_updates
 def restore_previous_theme(sysinfo: SystemInfo, store: ProfileStore, reload_live: bool = True) -> ApplyResult:
     """Restore files from the most recent backup created prior to the last Apply Theme."""
     ptr = _last_backup_pointer()

@@ -34,7 +34,7 @@ Super + J              Toggle Split (dwindle)
 Super + P              Pseudotile
 Super + Arrow Keys     Move Focus
 Super + Shift + Arrows Resize Window
-Super + Alt + H/J/K/L  Swap Window
+Super + Alt + H/J/K/Down  Swap Window
 Super + 1..0           Switch Workspace 1-10
 Super + Shift + 1..0   Move Window to Workspace
 Super + S              Toggle Scratchpad (magic)
@@ -48,7 +48,7 @@ Super + T              OCR Text Extractor (clipboard)
 
 ── SYSTEM & ZOOM ─────────────────────────────────
 Super + X / Shift + E  Power Menu (wlogout)
-Super + F11            Toggle hyprpower (Extreme Mode)
+Super + F11            Toggle hyprpower (pause effects)
 Super + Alt + L        Lock Screen (hyprlock)
 Super + Alt + R        Reload Waybar & SwayNC
 Super + Ctrl + B       Toggle Waybar

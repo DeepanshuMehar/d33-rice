@@ -62,23 +62,33 @@ Log out and select **Hyprland** at the login screen. During installation you can
 - **Waybar** · The three glass panels show workspace app icons, MPRIS playback controls and a system tray. Clicking **Wi-Fi**, **Bluetooth**, **Volume**, **Mic** (right-click) or **Weather** opens a Rofi dropdown anchored directly below that icon. All dropdowns inherit the active Theme Manager palette via `~/.config/rofi/theme-switcher/theme.rasi`.
 - **The Last Stand** · The native GTK3 module `libwaybar_pacman.so` animates live widgets without taking screenshots or restarting Waybar. Adjust it in `~/.config/waybar/pacman-last-stand.conf`.
 
+### Startup and refresh
+
+Hyprland owns one Waybar per session. The bar reads its saved palette immediately and watches its stylesheet and CSS imports. Use `Super + Alt + R` to reload the panel and SwayNC. To replace the Waybar process after changing its GTK module, run `~/.config/waybar/scripts/session-waybar.sh restart`.
+
+Wallpaper changes reuse palettes under `${XDG_CACHE_HOME:-~/.cache}/d33-rice/palettes`. Run `python3 ~/.config/hypr/scripts/wallpaper-theme.py --refresh` to recalculate the current wallpaper. The accent drives the focused border and a muted shade identifies inactive windows.
+
+The dashboard and terminal shortcut share a Kitty process. Cava targets 60 FPS on AC or unknown power and 30 FPS on battery or while effects are paused. Aeri (`ytm-rs`) uses `0.84` frosted-glass opacity with blur enabled, and playback continues across workspaces.
+
+If Aeri also registers an XDG login entry, add `NotShowIn=Hyprland;` to its user autostart entry while using the music dashboard. Other desktops can still launch Aeri normally.
+
 ## Laptop controls
 
 | Control | What it does |
 | --- | --- |
 | Click the battery percentage | Cycle through the profiles available from `power-profiles-daemon`. |
-| Click **`hyprpower`** (or `Super + F11`) | Toggle performance mode and disable Hyprland blur, shadows and animations. The icon turns red when active. |
+| Click **`hyprpower`** (or `Super + F11`) | Pause blur, shadows and animations. The red icon indicates that effects are paused. Toggle again to restore the current theme. CPU/GPU scaling and power profiles remain under system control. |
 | Left-click / right-click **Weather** | Open today's details (left) or a 7-day Open-Meteo forecast (right) for your current location. |
 | Left-click / right-click **Volume** | Open the audio dropdown (presets + sink switching) or toggle mute. Right-click **Mic** for input controls. |
 | Left-click the sun or moon | Toggle night light with `hyprsunset`. |
 | Right-click the sun or moon | Cycle through 6500 K, 4800 K and 3800 K. |
-| CPU indicator | Show usage and hotspot temperature (`max` of `coretemp`, falling back to `x86_pkg_temp`). |
+| CPU indicator | Show utilization and the hottest CPU reading every seven seconds. The combined widget discovers Intel or AMD hwmon sensors and falls back to CPU thermal zones. |
 
 **Process prioritization.** The installer includes `ananicy-cpp` with `cachyos-ananicy-rules` (optional AUR package) to tune `nice`, `ionice` and `oom_score_adj` automatically — prioritizing Hyprland, PipeWire, Kitty and active UI while keeping background work from starving the desktop. It does not conflict with `power-profiles-daemon` or `thermald`.
 
 **Idle timers** run from the last input. The screen dims after 12 minutes, locks after 15, turns off after 17 and the laptop suspends after 30. Adjust these defaults in [the Hyprland configuration folder](.config/hypr/).
 
-Blur is limited to desktop UI layers. Regular application windows have blur disabled to reduce GPU work. The CPU temperature display depends on your kernel exposing the expected thermal zone.
+Blur is limited to desktop UI layers. Regular application windows have blur disabled to reduce GPU work.
 
 ## Shortcuts
 
@@ -103,7 +113,7 @@ Blur is limited to desktop UI layers. Regular application windows have blur disa
 | --- | --- |
 | `Super + Arrows` | Move focus |
 | `Shift + Arrows` | Resize the window |
-| `Alt + H/J/K/L` | Swap windows |
+| `Super + Alt + H/J/K/Down` | Swap left, right, up or down |
 | `Shift + 1–0` | Move the window to a workspace |
 | `Super + F` | Toggle fullscreen |
 | `Super + V` or `Super + Shift + Space` | Toggle floating |

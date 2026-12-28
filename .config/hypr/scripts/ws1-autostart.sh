@@ -1,48 +1,43 @@
 #!/usr/bin/env bash
-# Autostart Workspace 1 music/visualizer dashboard:
-#   Top-left:    cava (wallpaper-matched gradient)
-#   Bottom-left: tty-clock -c -s -C 7
-#   Right half:  Aeri (ytm-rs)
+# Workspace 1: Cava above clock-rs on the left, Aeri on the right.
+set -eu
+# Login only; a second invocation must not build the dashboard twice.
+exec 9>"${XDG_RUNTIME_DIR:?}/hypr/${HYPRLAND_INSTANCE_SIGNATURE:?}/dashboard.lock"
+flock -n 9 || exit 0
+python3 "$HOME/.config/hypr/scripts/wallpaper-theme.py" --sync-cava-fps || :
 
-set -u
+# Read only the matching fields; repl returns a value, eval dispatches an action.
+has_window() {
+    local reply
+    reply=$(hyprctl repl "(function() for _,w in ipairs(hl.get_windows()) do if $1 then return true end end return false end)()") || return 1
+    [[ $reply == true ]]
+}
 
-YTM_BIN=""
-if [ -x "$HOME/.local/bin/ytm-rs" ]; then
-    YTM_BIN="$HOME/.local/bin/ytm-rs"
-elif command -v ytm-rs >/dev/null 2>&1; then
-    YTM_BIN="$(command -v ytm-rs)"
-fi
-
-# 1. Start cava on Workspace 1 (fills screen initially, becomes left side once Aeri opens)
-hyprctl eval 'hl.dispatch(hl.dsp.exec("[workspace 1] kitty --title cava -e cava"))' >/dev/null 2>&1 \
-    || setsid -f kitty --title cava -e cava >/dev/null 2>&1
-
-# Wait briefly for first kitty window so dwindle splits reliably
-for _ in $(seq 1 25); do
-    if hyprctl clients -j 2>/dev/null | grep -q '"title": "cava"'; then
-        break
-    fi
-    sleep 0.1
-done
-
-# 2. Start Aeri (ytm-rs) on Workspace 1 (splits right half)
-if [ -n "$YTM_BIN" ]; then
-    hyprctl eval "hl.dispatch(hl.dsp.exec(\"[workspace 1] $YTM_BIN\"))" >/dev/null 2>&1 \
-        || setsid -f "$YTM_BIN" >/dev/null 2>&1
-    for _ in $(seq 1 40); do
-        if hyprctl clients -j 2>/dev/null | grep -q '"class": "ytm-rs"'; then
-            break
-        fi
-        sleep 0.1
+wait_window() {
+    local condition=$1 delay
+    for delay in 0.05 0.1 0.2 0.4 0.6 0.8 1.0 1.0; do
+        has_window "$condition" && return 0
+        sleep "$delay"
     done
-    # Move focus back to left (cava) so tty-clock splits the left column vertically
-    hyprctl eval 'hl.dispatch(hl.dsp.movefocus("l"))' >/dev/null 2>&1 || true
-    sleep 0.08
+    has_window "$condition"
+}
+
+if ! has_window 'w.title == "cava" and w.workspace and w.workspace.id == 1'; then
+    hyprctl eval 'hl.exec_cmd("kitty --single-instance --title cava -e cava", {workspace="1"})'
+fi
+wait_window 'w.title == "cava" and w.workspace and w.workspace.id == 1' || :
+
+if [[ -x $HOME/.local/bin/ytm-rs ]] || command -v ytm-rs >/dev/null; then
+    if ! has_window 'w.class == "ytm-rs"'; then
+        hyprctl eval 'hl.exec_cmd([[if test -x "$HOME/.local/bin/ytm-rs"; then exec "$HOME/.local/bin/ytm-rs"; else exec ytm-rs; fi]], {workspace="1"})'
+    fi
+    if wait_window 'w.class == "ytm-rs" and w.workspace and w.workspace.id == 1'; then
+        hyprctl eval 'local ws=hl.get_active_workspace(); if ws and ws.id == 1 then hl.dispatch(hl.dsp.focus({direction="left"})) end'
+    fi
 fi
 
-# 3. Start clock-rs on Workspace 1 (bottom-left, adaptive color via ~/.config/clock-rs/conf.toml)
-CLOCK_BIN="$(command -v clock-rs 2>/dev/null || echo "$HOME/.cargo/bin/clock-rs")"
-if [ -x "$CLOCK_BIN" ]; then
-    hyprctl eval "hl.dispatch(hl.dsp.exec(\"[workspace 1] kitty --title \\\"clock-rs\\\" -e $CLOCK_BIN\"))" >/dev/null 2>&1 \
-        || setsid -f kitty --title "clock-rs" -e "$CLOCK_BIN" >/dev/null 2>&1
+if [[ -x $HOME/.cargo/bin/clock-rs ]] || command -v clock-rs >/dev/null; then
+    if ! has_window 'w.title == "clock-rs" and w.workspace and w.workspace.id == 1'; then
+        hyprctl eval 'hl.exec_cmd([[if command -v clock-rs >/dev/null; then exec kitty --single-instance --title clock-rs -e clock-rs; else exec kitty --single-instance --title clock-rs -e "$HOME/.cargo/bin/clock-rs"; fi]], {workspace="1"})'
+    fi
 fi

@@ -9,7 +9,7 @@
 live-config = 1
 
 # Accepts only non-negative values.
-framerate = 90
+framerate = 60
 
 # 'autosens' will attempt to decrease sensitivity if the bars peak and increase slowly as
 # long as the bars don't peak. 0 = off, 1 = normal, 2..n = more aggressive.

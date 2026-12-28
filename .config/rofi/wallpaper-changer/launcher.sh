@@ -14,9 +14,9 @@ FULL_PATH=$(find "$WALLPAPER_DIR" -type f ! -name ".*" \( -name "*.jpg" -o -name
 
 [ -z "$FULL_PATH" ] && exit 1
 
-awww img "$FULL_PATH" --transition-type random --transition-duration 2.5
+awww img "$FULL_PATH" --transition-type random --transition-duration 2.5 || exit 1
 
 base=$(basename "$FULL_PATH")
 
 sed -i 's|path = ~/Pictures/wallpapers/.*|path = ~/Pictures/wallpapers/'"$base"'|' ~/.config/hypr/hyprlock.conf
-python3 "$HOME/.config/hypr/scripts/wallpaper-theme.py" "$FULL_PATH"
+python3 "$HOME/.config/hypr/scripts/wallpaper-theme.py" --wait
