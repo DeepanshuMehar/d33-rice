@@ -5,10 +5,12 @@
   "height": 40,
   "margin-top": 2,
 
-  "custom/arch": {
-     "format": "   ",
-     "on-click": "~/.config/waybar/scripts/pacman-anim.sh",
-     "tooltip-format": "Click Pac-Man!"
+  "image#pacman": {
+    "exec": "printf '%s/.config/waybar/icons/pacman.svg\\nClick Pac-Man!\\n' \"$HOME\"",
+    "size": 20,
+    "interval": 0,
+    "tooltip": true,
+    "on-click": "~/.config/waybar/scripts/pacman-anim.sh"
   },
 
   "custom/updates": {
@@ -113,7 +115,7 @@
   },
 
   "modules-left": [
-    "custom/arch",
+    "image#pacman",
     "hyprland/workspaces",
     "custom/cpu",
     "custom/updates",

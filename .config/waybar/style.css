@@ -78,6 +78,7 @@ window#waybar {
     transition: background-color 140ms ease-out, color 140ms ease-out;
 }
 
+#image.pacman,
 #custom-arch,
 #workspaces,
 #custom-cpu,
@@ -104,12 +105,9 @@ window#waybar {
     transition: background-color 140ms ease-out, color 140ms ease-out;
 }
 
+#image.pacman,
 #custom-arch {
     padding: 0 10px 0 4px;
-    background-image: url("icons/pacman.svg");
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 20px 20px;
     min-width: 24px;
 }
 
@@ -129,6 +127,7 @@ window#waybar {
     -gtk-icon-effect: highlight;
 }
 
+#image.pacman:hover,
 #custom-arch:hover,
 #custom-updates:hover,
 #custom-swaync:hover,

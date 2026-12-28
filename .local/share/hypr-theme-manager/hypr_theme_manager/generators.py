@@ -304,7 +304,7 @@ def generate_waybar(style: ThemeStyleSettings, sysinfo: SystemInfo) -> list[Plan
     style_css = f"""@import 'colors.css';
 
 * {{
-    font-family: "Inter", "Geist", "Adwaita Sans", "Google Sans Flex", "JetBrainsMono Nerd Font Propo", "Noto Sans", sans-serif;
+    font-family: "JetBrainsMono Nerd Font", "Inter", "Geist", "Adwaita Sans", "Noto Sans", sans-serif;
     font-size: 12.5px;
     font-weight: 500;
     border: none;
@@ -347,6 +347,7 @@ window#waybar {{
     transition: background-color 140ms ease-out, color 140ms ease-out;
 }}
 
+#image.pacman,
 #custom-arch,
 #workspaces,
 #custom-cpu,
@@ -355,9 +356,11 @@ window#waybar {{
 #tray,
 #network,
 #bluetooth,
+#custom-nightmode,
 #backlight,
 #pulseaudio,
 #battery,
+#custom-hyprpower,
 #custom-weather,
 #clock,
 #custom-wlogout {{
@@ -371,8 +374,10 @@ window#waybar {{
     transition: background-color 140ms ease-out, color 140ms ease-out;
 }}
 
+#image.pacman,
 #custom-arch {{
-    padding: 0 10px 0 2px;
+    padding: 0 10px 0 4px;
+    min-width: 24px;
 }}
 
 #custom-wlogout {{
@@ -391,6 +396,7 @@ window#waybar {{
     -gtk-icon-effect: highlight;
 }}
 
+#image.pacman:hover,
 #custom-arch:hover,
 #custom-updates:hover,
 #custom-swaync:hover,
@@ -443,6 +449,10 @@ window#waybar {{
 
 #battery.critical {{
     color: @state-critical;
+}}
+
+#custom-hyprpower.on {{
+    color: #ff4d4d;
 }}
 
 #mpris.paused {{
