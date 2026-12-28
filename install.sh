@@ -174,6 +174,7 @@ if command -v gsettings >/dev/null 2>&1; then
     run gsettings set org.gnome.desktop.interface gtk-theme 'adw-gtk3-dark' || true
     run gsettings set org.gnome.desktop.interface font-name 'JetBrainsMono Nerd Font 11' || true
     run gsettings set org.gnome.desktop.interface monospace-font-name 'JetBrainsMono Nerd Font 11' || true
+    run gsettings set org.gnome.desktop.wm.preferences button-layout ':' || true
 fi
 
 # Restart Hyprland & Waybar if currently inside a Hyprland session
