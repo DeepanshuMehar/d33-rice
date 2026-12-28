@@ -360,7 +360,7 @@ def clock_rs_color(hex_color: str):
             text = f'[general]\ncolor = "{adaptive_hex}"\n' + text
     else:
         text = f'[general]\ncolor = "{adaptive_hex}"\ninterval = 250\nbold = true\n'
-    return conf_file, text, None
+    return conf_file, text, ["pkill", "-USR1", "-u", str(os.getuid()), "-x", "clock-rs"]
 
 
 def apply_updates(updates):
