@@ -16,7 +16,7 @@ blankwindow,
 
 .control-center {
   background-color: @glass-shell;
-  background-image: none;
+  background-image: linear-gradient(125deg, rgba(94, 234, 212, 0.1) 0%, rgba(167, 139, 250, 0.05) 50%, rgba(56, 189, 248, 0.09) 100%);
   color: @text-primary;
   border: 1px solid @glass-border-side;
   border-top-color: @glass-border-top;
@@ -52,7 +52,7 @@ blankwindow,
 
 .notification-row .notification-background .notification {
   background-color: @glass-card;
-  background-image: none;
+  background-image: linear-gradient(125deg, rgba(94, 234, 212, 0.1) 0%, rgba(167, 139, 250, 0.05) 50%, rgba(56, 189, 248, 0.09) 100%);
   color: @text-primary;
   border: 1px solid @glass-border-side;
   border-top-color: @glass-border-top;

@@ -188,3 +188,9 @@ To return to your previous configuration, log out of Hyprland and use another se
 2. Move the current rice folders you want to replace to a separate location. Copy the corresponding backed-up folders into `~/.config/`. For example, restore the saved `waybar` folder to `~/.config/waybar`.
 3. Review files installed under `~/.local` and any new folders that had no previous version. Restore your own copies where applicable.
 4. Log back in. Restoring configuration files leaves installed packages in place.
+
+## Credits
+
+- Base dotfiles & Lua structure inspired by [LUCKYS1NGHH/dotfiles](https://github.com/LUCKYS1NGHH/dotfiles)
+- Core Wayland/desktop stack: [Hyprland](https://github.com/hyprwm/Hyprland), [Waybar](https://github.com/Alexays/Waybar), [SwayNC](https://github.com/ErikReider/SwayNotificationCenter), [Rofi](https://github.com/davatorium/rofi), [Kitty](https://github.com/kovidgoyal/kitty), [wlogout](https://github.com/ArtsyMacaw/wlogout), and [awww](https://codeberg.org/LGFae/awww)
+- Dashboard & system utilities: [cava](https://github.com/karlstav/cava), [clock-rs](https://crates.io/crates/clock-rs), Aeri (`ytm-rs`), [ananicy-cpp](https://gitlab.com/ananicy-cpp/ananicy-cpp), [cachyos-ananicy-rules](https://github.com/CachyOS/ananicy-rules), and [JetBrainsMono Nerd Font](https://www.nerdfonts.com/)
