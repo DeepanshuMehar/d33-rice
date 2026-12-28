@@ -148,7 +148,7 @@ hl.config({
 		gaps_in = 2,
 		gaps_out = 4,
 
-		border_size = 3,
+		border_size = 2,
 
 		col = {
 			active_border = colors.active_border,
@@ -349,6 +349,7 @@ hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("~/.config/waybar/scripts/wal
 hl.bind(mainMod .. " + M", hl.dsp.exit())
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("swaync-client -t"))
 hl.bind(mainMod .. " + K", hl.dsp.exec_cmd("~/.config/hypr/scripts/keybinds-cheatsheet.sh"))
+hl.bind(mainMod .. " + SHIFT + D", hl.dsp.exec_cmd("~/.config/hypr/scripts/ws1-autostart.sh"))
 hl.bind(mainMod .. " + F11", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/perf-mode toggle"))
 hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/hypr-theme-popup"))
 hl.bind(mainMod .. " + ALT + T", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/hypr-theme-manager"))
@@ -610,10 +611,18 @@ hl.window_rule({
 
 -- Mini window rules
 hl.window_rule({
-	match = { class = "^(kitty|kitty-cava|kitty-clock)$" },
+	match = { class = "^(kitty|kitty-clock)$" },
 	opacity = "0.90 override 0.90",
 	rounding = 15,
 	no_blur = false,
+})
+
+hl.window_rule({
+	name = "cava-opaque",
+	match = { class = "^kitty-cava$" },
+	opacity = "1.0 override 1.0",
+	rounding = 15,
+	no_blur = true,
 })
 
 hl.window_rule({

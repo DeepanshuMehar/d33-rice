@@ -68,7 +68,7 @@ Hyprland owns one Waybar per session. The bar reads its saved palette immediatel
 
 Wallpaper changes reuse palettes under `${XDG_CACHE_HOME:-~/.cache}/d33-rice/palettes`. Run `python3 ~/.config/hypr/scripts/wallpaper-theme.py --refresh` to recalculate the current wallpaper. The accent drives the focused border and a muted shade identifies inactive windows.
 
-The dashboard and terminal shortcut share a Kitty process. Cava targets 60 FPS on AC or unknown power and 30 FPS on battery or while effects are paused. Aeri (`ytm-rs`) uses `0.84` frosted-glass opacity with blur enabled, and playback continues across workspaces.
+The dashboard and terminal shortcut share a Kitty process (isolated via `--instance-group dashboard`), and `Super + Shift + D` launches or restores the Workspace 1 dashboard on demand. Cava (`kitty-cava`) renders opaque without background blur at `60` FPS on AC or unknown power and `30` FPS on battery or while effects are paused. Aeri (`ytm-rs`) uses `0.84` frosted-glass opacity with blur enabled, and playback continues across workspaces.
 
 If Aeri also registers an XDG login entry, add `NotShowIn=Hyprland;` to its user autostart entry while using the music dashboard. Other desktops can still launch Aeri normally.
 
@@ -98,6 +98,7 @@ Blur is limited to desktop UI layers. Regular application windows have blur disa
 | --- | --- |
 | `Super + Return` | Open Kitty |
 | `Super + D` | Launch an application |
+| `Super + Shift + D` | Launch / restore Music Dashboard (Workspace 1) |
 | `Super + E` | Open Thunar |
 | `Super + B` | Open Firefox |
 | `Super + Q` or `Super + C` | Close the focused window |
