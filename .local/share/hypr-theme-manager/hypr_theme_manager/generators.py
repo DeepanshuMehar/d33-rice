@@ -201,11 +201,6 @@ def generate_hyprland(profile: ThemeProfile, sysinfo: SystemInfo) -> list[Planne
             f'hl.layer_rule({{ name = "tm-waybar", match = {{ namespace = "^waybar$" }}, blur = {wb_blur}, ignore_alpha = 0.08 }})'
         )
 
-    if wb_eff is not None:
-        lines.append(
-            f'hl.layer_rule({{ name = "tm-osd", match = {{ namespace = "^osd-pill$" }}, blur = {wb_blur}, ignore_alpha = 0.10, animation = "slide top" }})'
-        )
-
     # Shared ^rofi$ namespace rule across all Rofi modes
     rofi_styles = [
         profile.effective_style(tid)
