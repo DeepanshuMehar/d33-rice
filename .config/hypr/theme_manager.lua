@@ -39,5 +39,3 @@ hl.window_rule({
   rounding = 16,
   no_blur = false,
 })
-
-hl.layer_rule({ name = "tm-osd", match = { namespace = "^osd-pill$" }, blur = true, ignore_alpha = 0.08 })

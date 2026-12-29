@@ -28,9 +28,10 @@ def main():
                     "--transition-duration", "2.5"], check=True)
     lock = (home / ".config/hypr/hyprlock.conf").resolve()
     content = lock.read_text()
+    rel_wp = f"~/Pictures/wallpapers/{wallpaper.relative_to(folder)}"
     def background(match):
         return re.sub(r"(?m)^([ \t]*path[ \t]*=[ \t]*).*$",
-                      lambda line: line[1] + str(wallpaper), match[0])
+                      lambda line: line[1] + rel_wp, match[0])
     updated = re.sub(r"(?ms)^[ \t]*background[ \t]*\{.*?^\}", background, content)
     if updated != content:
         with tempfile.NamedTemporaryFile(mode="w", dir=lock.parent, delete=False) as output:

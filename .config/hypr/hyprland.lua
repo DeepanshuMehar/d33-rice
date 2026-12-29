@@ -329,7 +329,7 @@ hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + C", hl.dsp.window.close())
-hl.bind(mainMod .. " + F", hl.dsp.exec_cmd("hyprctl dispatch fullscreen 0"))
+hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen(0))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + SHIFT + space", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))
@@ -552,6 +552,29 @@ hl.window_rule({
 
 	float = true,
 	size = "800 550",
+	center = true,
+})
+
+hl.window_rule({
+	name = "thunar-progress-popup",
+	match = {
+		class = "^(thunar|Thunar)$",
+		title = "^(File Operation Progress|Confirm to replace files)$",
+	},
+
+	float = true,
+	size = "440 190",
+	center = true,
+})
+
+hl.window_rule({
+	name = "thunar-dialogs",
+	match = {
+		class = "^(thunar|Thunar)$",
+		title = "^(Create New Folder|Rename.*|.*Properties)$",
+	},
+
+	float = true,
 	center = true,
 })
 
