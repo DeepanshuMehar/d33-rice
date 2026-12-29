@@ -16,12 +16,13 @@ rel = wp.relative_to(walldir)
 lock = (Path.home() / ".config/hypr/hyprlock.conf").resolve()
 if lock.exists():
     content = lock.read_text()
-    updated = re.sub(
-        r"(?ms)^([ \t]*background[ \t]*\{.*?^[ \t]*path[ \t]*=[ \t]*).*$",
-        lambda m: f"{m[1]}~/Pictures/wallpapers/{rel}",
-        content,
-        count=1,
-    )
+    def replace_bg(match):
+        return re.sub(
+            r"(?m)^([ \t]*path[ \t]*=[ \t]*).*$",
+            lambda m: f"{m[1]}~/Pictures/wallpapers/{rel}",
+            match[0],
+        )
+    updated = re.sub(r"(?ms)^[ \t]*background[ \t]*\{.*?^\}", replace_bg, content, count=1)
     if updated != content:
         with tempfile.NamedTemporaryFile(mode="w", dir=lock.parent, delete=False) as out:
             tmp = Path(out.name)
