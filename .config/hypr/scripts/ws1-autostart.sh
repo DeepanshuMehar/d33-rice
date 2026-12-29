@@ -4,7 +4,8 @@ set -eu
 # Login only; a second invocation must not build the dashboard twice.
 exec 9>"${XDG_RUNTIME_DIR:?}/hypr/${HYPRLAND_INSTANCE_SIGNATURE:?}/dashboard.lock"
 flock -n 9 || exit 0
-python3 "$HOME/.config/hypr/scripts/wallpaper-theme.py" --sync-cava-fps || :
+python3 "$HOME/.config/hypr/scripts/wallpaper-theme.py" --sync-cava-fps 9>&- &
+# The power update may wait for palette work without delaying dashboard windows.
 
 # Read only the matching fields; repl returns a value, eval dispatches an action.
 has_window() {

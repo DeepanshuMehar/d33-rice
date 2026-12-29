@@ -213,6 +213,9 @@ def generate_hyprland(profile: ThemeProfile, sysinfo: SystemInfo) -> list[Planne
         lines.append(
             f'hl.layer_rule({{ name = "tm-rofi", match = {{ namespace = "^rofi$" }}, blur = {rofi_blur}, ignore_alpha = 0.10, animation = "slide top" }})'
         )
+        lines.append(
+            f'hl.layer_rule({{ name = "tm-osd-pill", match = {{ namespace = "^osd-pill$" }}, blur = {rofi_blur}, ignore_alpha = 0.10, animation = "slide top" }})'
+        )
 
     # SwayNC layer rules
     sw_eff = profile.effective_style("swaync")

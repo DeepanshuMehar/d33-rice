@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+# Lightweight anchored OSD popup for Volume, Mic, and Brightness changes.
+
+set -u
+
+ACTION="${1:-}"
+STEP="${2:-5%}"
+OSD_POPUP="$HOME/.config/waybar/scripts/osd-popup.py"
+
+read_wpctl() {
+    local target="$1" out pct=0 muted=false
+    out=$(wpctl get-volume "$target" 2>/dev/null) || return 1
+    if [[ $out == *"[MUTED]"* ]]; then
+        muted=true
+    fi
+    if [[ $out =~ ([0-9]+)\.([0-9]{2}) ]]; then
+        pct=$(( 10#${BASH_REMATCH[1]} * 100 + 10#${BASH_REMATCH[2]} ))
+    fi
+    (( pct > 100 )) && pct=100
+    printf '%d %s\n' "$pct" "$muted"
+}
+
+show_pill() {
+    local mod="$1" title="$2" pct="$3"
+    setsid -f python3 "$OSD_POPUP" "$mod" "$title" "$pct" 1400 >/dev/null 2>&1 || true
+}
+
+case "$ACTION" in
+    vol-up)
+        wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ "${STEP}+"
+        read -r pct muted < <(read_wpctl @DEFAULT_AUDIO_SINK@ || echo "0 false")
+        if [[ $muted == true || $pct -eq 0 ]]; then
+            show_pill "pulseaudio" "󰝟  Muted" 0
+        else
+            (( pct >= 66 )) && icon="󰕾" || { (( pct >= 30 )) && icon="󰖀" || icon="󰕿"; }
+            show_pill "pulseaudio" "${icon}  Volume ${pct}%" "$pct"
+        fi
+        ;;
+    vol-down)
+        wpctl set-volume @DEFAULT_AUDIO_SINK@ "${STEP}-"
+        read -r pct muted < <(read_wpctl @DEFAULT_AUDIO_SINK@ || echo "0 false")
+        if [[ $muted == true || $pct -eq 0 ]]; then
+            show_pill "pulseaudio" "󰝟  Muted" 0
+        else
+            (( pct >= 66 )) && icon="󰕾" || { (( pct >= 30 )) && icon="󰖀" || icon="󰕿"; }
+            show_pill "pulseaudio" "${icon}  Volume ${pct}%" "$pct"
+        fi
+        ;;
+    vol-mute)
+        wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+        read -r pct muted < <(read_wpctl @DEFAULT_AUDIO_SINK@ || echo "0 false")
+        if [[ $muted == true ]]; then
+            show_pill "pulseaudio" "󰝟  Muted" 0
+        else
+            (( pct >= 66 )) && icon="󰕾" || { (( pct >= 30 )) && icon="󰖀" || icon="󰕿"; }
+            show_pill "pulseaudio" "${icon}  Volume ${pct}%" "$pct"
+        fi
+        ;;
+    mic-up)
+        wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SOURCE@ "${STEP}+"
+        read -r pct muted < <(read_wpctl @DEFAULT_AUDIO_SOURCE@ || echo "0 false")
+        if [[ $muted == true ]]; then
+            show_pill "pulseaudio#mic" "󰍭  Mic Muted" 0
+        else
+            show_pill "pulseaudio#mic" "󰍬  Mic ${pct}%" "$pct"
+        fi
+        ;;
+    mic-down)
+        wpctl set-volume @DEFAULT_AUDIO_SOURCE@ "${STEP}-"
+        read -r pct muted < <(read_wpctl @DEFAULT_AUDIO_SOURCE@ || echo "0 false")
+        if [[ $muted == true ]]; then
+            show_pill "pulseaudio#mic" "󰍭  Mic Muted" 0
+        else
+            show_pill "pulseaudio#mic" "󰍬  Mic ${pct}%" "$pct"
+        fi
+        ;;
+    mic-mute)
+        wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+        read -r pct muted < <(read_wpctl @DEFAULT_AUDIO_SOURCE@ || echo "0 false")
+        if [[ $muted == true ]]; then
+            show_pill "pulseaudio#mic" "󰍭  Mic Muted" 0
+        else
+            show_pill "pulseaudio#mic" "󰍬  Mic ${pct}%" "$pct"
+        fi
+        ;;
+    bri-up|bri-down)
+        if [[ $ACTION == "bri-up" ]]; then
+            brightnessctl -e4 -n2 set "${STEP}+" >/dev/null 2>&1 || true
+        else
+            brightnessctl -e4 -n2 set "${STEP}-" >/dev/null 2>&1 || true
+        fi
+        pct=$(brightnessctl -m 2>/dev/null | awk -F, '{gsub(/%/,"",$4); print $4; exit}')
+        pct=${pct:-0}
+        (( pct >= 66 )) && icon="󰃠" || { (( pct >= 30 )) && icon="󰃟" || icon="󰃞"; }
+        show_pill "backlight" "${icon}  Bright ${pct}%" "$pct"
+        ;;
+    *)
+        echo "Usage: osd-notify {vol-up|vol-down|vol-mute|mic-up|mic-down|mic-mute|bri-up|bri-down} [step]" >&2
+        exit 2
+        ;;
+esac

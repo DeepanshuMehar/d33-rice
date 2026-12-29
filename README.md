@@ -80,8 +80,9 @@ If Aeri also registers an XDG login entry, add `NotShowIn=Hyprland;` to its user
 | Click **`hyprpower`** (or `Super + F11`) | Pause blur, shadows and animations. The red icon indicates that effects are paused. Toggle again to restore the current theme. CPU/GPU scaling and power profiles remain under system control. |
 | Left-click / right-click **Weather** | Open today's details (left) or a 7-day Open-Meteo forecast (right) for your current location. |
 | Left-click / right-click **Volume** | Open the audio dropdown (presets + sink switching) or toggle mute. Right-click **Mic** for input controls. |
-| Left-click the sun or moon | Toggle night light with `hyprsunset`. |
-| Right-click the sun or moon | Cycle through 6500 K, 4800 K and 3800 K. |
+| Volume, Mic, Brightness & Battery changes | Show a compact frosted-glass OSD pill anchored directly below that Waybar icon. |
+| Left-click the sun or moon | Toggle night light with `hyprsunset` (default `4500 K`). |
+| Right-click the sun or moon | Cycle through `4500 K`, `3500 K` and `6000 K`. |
 | CPU indicator | Show utilization and the hottest CPU reading every seven seconds. The combined widget discovers Intel or AMD hwmon sensors and falls back to CPU thermal zones. |
 
 **Process prioritization.** The installer includes `ananicy-cpp` with `cachyos-ananicy-rules` (optional AUR package) to tune `nice`, `ionice` and `oom_score_adj` automatically — prioritizing Hyprland, PipeWire, Kitty and active UI while keeping background work from starving the desktop. It does not conflict with `power-profiles-daemon` or `thermald`.

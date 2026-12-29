@@ -16,49 +16,15 @@ window#waybar {
     background: transparent;
 }
 
-@keyframes glass-border-spin {
-    0% {
-        border-top-color:    rgba(210, 228, 255, 0.32);
-        border-right-color:  rgba(255, 255, 255, 0.09);
-        border-bottom-color: rgba(190, 210, 240, 0.06);
-        border-left-color:   rgba(255, 255, 255, 0.14);
-    }
-    25% {
-        border-top-color:    rgba(255, 255, 255, 0.14);
-        border-right-color:  rgba(210, 228, 255, 0.32);
-        border-bottom-color: rgba(255, 255, 255, 0.09);
-        border-left-color:   rgba(190, 210, 240, 0.06);
-    }
-    50% {
-        border-top-color:    rgba(190, 210, 240, 0.06);
-        border-right-color:  rgba(255, 255, 255, 0.14);
-        border-bottom-color: rgba(210, 228, 255, 0.32);
-        border-left-color:   rgba(255, 255, 255, 0.09);
-    }
-    75% {
-        border-top-color:    rgba(255, 255, 255, 0.09);
-        border-right-color:  rgba(190, 210, 240, 0.06);
-        border-bottom-color: rgba(255, 255, 255, 0.14);
-        border-left-color:   rgba(210, 228, 255, 0.32);
-    }
-    100% {
-        border-top-color:    rgba(210, 228, 255, 0.32);
-        border-right-color:  rgba(255, 255, 255, 0.09);
-        border-bottom-color: rgba(190, 210, 240, 0.06);
-        border-left-color:   rgba(255, 255, 255, 0.14);
-    }
-}
-
 .modules-left,
 .modules-right,
 #mpris {
     background-color: @glass-bg;
-    background-image: none;
-    border: 2px solid @glass-border-side;
+    background-image: linear-gradient(125deg, rgba(94, 234, 212, 0.1) 0%, rgba(167, 139, 250, 0.05) 50%, rgba(56, 189, 248, 0.09) 100%);
+    border: 1px solid @glass-border-side;
     border-top-color: @glass-border-top;
     border-bottom-color: @glass-border-bot;
     border-radius: 16px;
-    animation: glass-border-spin 6s linear infinite;
 }
 
 .modules-left {

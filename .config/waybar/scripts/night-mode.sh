@@ -3,9 +3,9 @@
 set -eu
 session=(--env "HYPRLAND_INSTANCE_SIGNATURE=${HYPRLAND_INSTANCE_SIGNATURE:?}" -u "$UID")
 state="${XDG_RUNTIME_DIR:?}/night-mode-temp"
-temp=${NIGHT_MODE_TEMP:-6500}
+temp=${NIGHT_MODE_TEMP:-4500}
 if [[ -r $state ]]; then read -r temp < "$state" || :; fi
-[[ $temp =~ ^[0-9]+$ ]] || temp=6500
+[[ $temp =~ ^[0-9]+$ ]] || temp=4500
 
 running=false
 active=false
@@ -32,7 +32,7 @@ case "${1:-status}" in
             setsid -f hyprsunset -t "$temp" >/dev/null 2>&1
         fi ;;
     cycle)
-        case "$temp" in 6500) temp=4800 ;; 4800) temp=3800 ;; *) temp=6500 ;; esac
+        case "$temp" in 4500) temp=3500 ;; 3500) temp=6000 ;; *) temp=4500 ;; esac
         if "$running"; then
             hyprctl hyprsunset temperature "$temp" >/dev/null
         else
