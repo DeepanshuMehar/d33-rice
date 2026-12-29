@@ -199,8 +199,8 @@
       "default": ["󰕿", "󰖀", "󰕾"]
     },
     "max-volume": 100,
-    "on-scroll-up": "~/.local/bin/osd-notify vol-up 5%",
-    "on-scroll-down": "~/.local/bin/osd-notify vol-down 5%",
+    "on-scroll-up": "~/.local/bin/osd-notify vol-up 2% --scroll",
+    "on-scroll-down": "~/.local/bin/osd-notify vol-down 2% --scroll",
     "on-click": "~/.config/waybar/scripts/volume-menu.py sink",
     "on-click-right": "~/.local/bin/osd-notify vol-mute"
   },
@@ -211,8 +211,8 @@
     "format-source-muted": "<span color='#d97a78'>󰍭</span>",
     "on-click": "~/.local/bin/osd-notify mic-mute",
     "on-click-right": "~/.config/waybar/scripts/volume-menu.py mic",
-    "on-scroll-up": "~/.local/bin/osd-notify mic-up 5%",
-    "on-scroll-down": "~/.local/bin/osd-notify mic-down 5%",
+    "on-scroll-up": "~/.local/bin/osd-notify mic-up 2% --scroll",
+    "on-scroll-down": "~/.local/bin/osd-notify mic-down 2% --scroll",
     "tooltip-format": "Mic: {source_volume}%\nLeft-click: Mute/Unmute  •  Scroll: Volume  •  Right-click: Settings"
   },
 
@@ -228,8 +228,8 @@
   "backlight": {
     "format": " {percent}%",
     "tooltip": false,
-    "on-scroll-up": "~/.local/bin/osd-notify bri-up 2%",
-    "on-scroll-down": "~/.local/bin/osd-notify bri-down 2%"
+    "on-scroll-up": "~/.local/bin/osd-notify bri-up 2% --scroll",
+    "on-scroll-down": "~/.local/bin/osd-notify bri-down 2% --scroll"
   },
 
   "battery": {
