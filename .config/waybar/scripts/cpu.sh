@@ -32,4 +32,4 @@ else
     usage="$((100 * busy / total))%"
 fi
 printf '%d %d\n' "$total" "$busy" > "$sample"
-printf '%s   %s\n' "$temp" "$usage"
+printf '%s  <span size="11500" color="#fab387"></span> %s\n' "$temp" "$usage"

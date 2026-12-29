@@ -17,7 +17,7 @@
   "custom/updates": {
     "exec": "checkupdates | wc -l",
     "interval": 620,
-    "format": "󰏖 {}",
+    "format": "<span size='11500' color='#cba6f7'>󰏖</span> {}",
     "tooltip-format": "{} updates available"
   },
 
@@ -41,15 +41,20 @@
     "window-rewrite-default": "",
     "window-rewrite": {
       "class<kitty>": "",
-      "class<kitty-cava>": "",
-      "class<kitty-clock>": "",
+      "class<kitty-cava>": "󰝚",
+      "class<kitty-clock>": "󰥔",
+      "class<ytm-rs>": "󰎆",
       "class<firefox>": "󰈹",
+      "class<zen>": "󰈹",
       "class<chromium>": "",
       "class<thunar>": "󰉋",
       "class<.*code.*>": "󰨞",
       "class<antigravity>": "󰚩",
       "class<spotify>": "",
       "class<discord>": "",
+      "class<vesktop>": "",
+      "class<obsidian>": "󱓧",
+      "class<steam>": "",
       "class<mpv>": "",
       "class<pavucontrol>": "󰕾"
     },
@@ -104,7 +109,7 @@
   },
 
   "mpris": {
-    "format": "{status_icon} {artist} - {title}",
+    "format": "<span color='#a6e3a1'>{status_icon}</span> {artist} - {title}",
     "format-paused": "{status_icon} {title}",
     "dynamic-order": ["title", "artist", "album", "position", "length"],
     "max-length": 35,
@@ -171,7 +176,7 @@
   },
 
   "clock": {
-    "format": "󰥔 {:%H:%M}",
+    "format": "<span size='11500' color='#b4befe'>󰥔</span> {:%H:%M}",
     "tooltip-format": "<big>{:%A, %d %B %Y — %H:%M:%S}</big>\n<span font_size='12pt'><tt>{calendar}</tt></span>",
     "actions": {
       "on-scroll-up": "shift_up",
@@ -192,8 +197,8 @@
   },
 
   "pulseaudio": {
-    "format": "{icon} {volume}%",
-    "format-muted": "󰝟 muted",
+    "format": "<span size='11500' color='#89dceb'>{icon}</span> {volume}%",
+    "format-muted": "<span size='11500'>󰝟</span> muted",
     "format-icons": {
       "headphone": "󰋋",
       "default": ["󰕿", "󰖀", "󰕾"]
@@ -219,16 +224,18 @@
   },
 
   "network": {
-    "format-wifi": "󰤢",
-    "format-ethernet": "󰈀 {ipaddr}",
-    "format-linked": "󰈀 {ifname} {No IP}",
-    "format-disconnected": "",
+    "format-wifi": "{icon}",
+    "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
+    "format-ethernet": "<span size='11500' color='#94e2d5'>󰈀</span> {ipaddr}",
+    "format-linked": "<span size='11500' color='#f9e2af'>󰈀</span> {ifname} {No IP}",
+    "format-disconnected": "󰤮",
     "tooltip-format": "{essid} ({signalStrength}%)\n{ifname} via {gwaddr}\nIP: {ipaddr}",
     "on-click": "~/.config/waybar/scripts/wifi-menu.sh"
   },
 
   "backlight": {
-    "format": " {percent}%",
+    "format": "<span size='11500' color='#f9e2af'>{icon}</span> {percent}%",
+    "format-icons": ["󰃞", "󰃟", "󰃠"],
     "tooltip": false,
     "smooth-scrolling-threshold": 1.0,
     "on-scroll-up": "brightnessctl set +2%",
@@ -244,17 +251,19 @@
       "on-unknown": "python3 ~/.config/hypr/scripts/wallpaper-theme.py --sync-cava-fps",
       "on-not-charging": "python3 ~/.config/hypr/scripts/wallpaper-theme.py --sync-cava-fps"
     },
-    "format": "{icon}{capacity}%",
-    "format-charging": "󱐋 {capacity}%",
-    "format-full": " 100%",
+    "format": "<span size='11500' color='#a6e3a1'>{icon}</span> {capacity}%",
+    "format-charging": "<span size='11500' color='#a6e3a1'>󱐋</span> {capacity}%",
+    "format-full": "<span size='11500' color='#a6e3a1'>󰁹</span> 100%",
+    "format-warning": "<span size='11500'>{icon}</span> {capacity}%",
+    "format-critical": "<span size='11500'>{icon}</span> {capacity}%",
     "on-click": "~/.config/waybar/scripts/power-profile.sh",
     "tooltip-format": "{timeTo}\nClick to cycle Power Profile",
     "format-icons": [
-      " ",
-      " ",
-      " ",
-      " ",
-      " "
+      "󰂎",
+      "󰁻",
+      "󰁽",
+      "󰁿",
+      "󰁹"
     ],
     "states": {
       "good": 85,

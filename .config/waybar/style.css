@@ -95,16 +95,32 @@ window#waybar {
 
 #image.pacman:hover,
 #custom-arch:hover,
+#custom-cpu:hover,
 #custom-updates:hover,
 #custom-swaync:hover,
 #network:hover,
 #bluetooth:hover,
+#custom-nightmode:hover,
+#backlight:hover,
 #pulseaudio:hover,
+#battery:hover,
+#custom-hyprpower:hover,
+#custom-weather:hover,
 #clock:hover,
 #custom-wlogout:hover,
 #mpris:hover {
     background-color: @glass-hover;
     color: @fg-hover;
+}
+
+#custom-swaync,
+#network,
+#bluetooth,
+#custom-nightmode,
+#pulseaudio.mic,
+#custom-hyprpower,
+#custom-wlogout {
+    font-size: 14px;
 }
 
 #workspaces {
@@ -136,8 +152,37 @@ window#waybar {
     padding: 0 11px;
 }
 
+#custom-swaync {
+    color: #89b4fa;
+}
+
+#network {
+    color: #94e2d5;
+}
+
+#bluetooth {
+    color: #89b4fa;
+}
+
+#custom-nightmode {
+    color: #f9e2af;
+}
+
+#pulseaudio.mic {
+    color: #a6e3a1;
+}
+
+#custom-wlogout {
+    color: #f38ba8;
+}
+
 #pulseaudio.muted {
     color: @state-muted;
+}
+
+#battery.charging,
+#battery.plugged {
+    color: #a6e3a1;
 }
 
 #battery.warning {
@@ -146,6 +191,26 @@ window#waybar {
 
 #battery.critical {
     color: @state-critical;
+}
+
+#bluetooth.disabled {
+    color: @fg-muted;
+}
+
+#bluetooth.connected {
+    color: #74c7ec;
+}
+
+#custom-nightmode.on {
+    color: #fab387;
+}
+
+#network.disconnected {
+    color: @state-critical;
+}
+
+#custom-swaync.notification {
+    color: #89b4fa;
 }
 
 #custom-hyprpower.on {

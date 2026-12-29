@@ -32,7 +32,7 @@
   "text-empty": "No Notification, homie :(",
   "scripts": {
     "sound-script": {
-      "exec": "paplay --volume=13107 ~/.config/swaync/notification.ogg",
+      "exec": "paplay --volume=16384 ~/.config/swaync/notification.ogg",
       "app-name": ".*"
     }
   },
