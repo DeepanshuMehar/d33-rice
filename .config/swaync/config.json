@@ -31,10 +31,6 @@
   "script-fail-notify": true,
   "text-empty": "No Notification, homie :(",
   "scripts": {
-    "osd-silent": {
-      "exec": "true",
-      "app-name": "^osd$"
-    },
     "sound-script": {
       "exec": "paplay --volume=13107 ~/.config/swaync/notification.ogg",
       "app-name": ".*"
@@ -99,13 +95,13 @@
         {
           "label": "󰕾",
           "type": "toggle",
-          "command": "~/.local/bin/osd-notify vol-mute",
+          "command": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
           "update-command": "sh -c 'wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep -q MUTED && echo false || echo true'"
         },
         {
           "label": "󰍬",
           "type": "toggle",
-          "command": "~/.local/bin/osd-notify mic-mute",
+          "command": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
           "update-command": "sh -c 'wpctl get-volume @DEFAULT_AUDIO_SOURCE@ | grep -q MUTED && echo false || echo true'"
         },
         {

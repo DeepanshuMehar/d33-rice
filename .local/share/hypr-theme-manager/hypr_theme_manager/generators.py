@@ -201,6 +201,11 @@ def generate_hyprland(profile: ThemeProfile, sysinfo: SystemInfo) -> list[Planne
             f'hl.layer_rule({{ name = "tm-waybar", match = {{ namespace = "^waybar$" }}, blur = {wb_blur}, ignore_alpha = 0.08 }})'
         )
 
+    if wb_eff is not None:
+        lines.append(
+            f'hl.layer_rule({{ name = "tm-osd", match = {{ namespace = "^osd-pill$" }}, blur = {wb_blur}, ignore_alpha = 0.10, animation = "slide top" }})'
+        )
+
     # Shared ^rofi$ namespace rule across all Rofi modes
     rofi_styles = [
         profile.effective_style(tid)
@@ -212,9 +217,6 @@ def generate_hyprland(profile: ThemeProfile, sysinfo: SystemInfo) -> list[Planne
         rofi_blur = "true" if any(s.blur_strength > 0.05 for s in active_rofi_styles) else "false"
         lines.append(
             f'hl.layer_rule({{ name = "tm-rofi", match = {{ namespace = "^rofi$" }}, blur = {rofi_blur}, ignore_alpha = 0.10, animation = "slide top" }})'
-        )
-        lines.append(
-            f'hl.layer_rule({{ name = "tm-osd-pill", match = {{ namespace = "^osd-pill$" }}, blur = {rofi_blur}, ignore_alpha = 0.10, animation = "slide top" }})'
         )
 
     # SwayNC layer rules

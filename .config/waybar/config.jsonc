@@ -199,20 +199,22 @@
       "default": ["󰕿", "󰖀", "󰕾"]
     },
     "max-volume": 100,
-    "on-scroll-up": "~/.local/bin/osd-notify vol-up 2% --scroll",
-    "on-scroll-down": "~/.local/bin/osd-notify vol-down 2% --scroll",
+    "smooth-scrolling-threshold": 1.0,
+    "on-scroll-up": "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+",
+    "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-",
     "on-click": "~/.config/waybar/scripts/volume-menu.py sink",
-    "on-click-right": "~/.local/bin/osd-notify vol-mute"
+    "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
   },
 
   "pulseaudio#mic": {
     "format": "{format_source}",
     "format-source": "󰍬",
     "format-source-muted": "<span color='#d97a78'>󰍭</span>",
-    "on-click": "~/.local/bin/osd-notify mic-mute",
+    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
     "on-click-right": "~/.config/waybar/scripts/volume-menu.py mic",
-    "on-scroll-up": "~/.local/bin/osd-notify mic-up 2% --scroll",
-    "on-scroll-down": "~/.local/bin/osd-notify mic-down 2% --scroll",
+    "smooth-scrolling-threshold": 1.0,
+    "on-scroll-up": "wpctl set-volume -l 1 @DEFAULT_AUDIO_SOURCE@ 5%+",
+    "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%-",
     "tooltip-format": "Mic: {source_volume}%\nLeft-click: Mute/Unmute  •  Scroll: Volume  •  Right-click: Settings"
   },
 
@@ -228,8 +230,9 @@
   "backlight": {
     "format": " {percent}%",
     "tooltip": false,
-    "on-scroll-up": "~/.local/bin/osd-notify bri-up 2% --scroll",
-    "on-scroll-down": "~/.local/bin/osd-notify bri-down 2% --scroll"
+    "smooth-scrolling-threshold": 1.0,
+    "on-scroll-up": "brightnessctl set +2%",
+    "on-scroll-down": "brightnessctl set 2%-"
   },
 
   "battery": {

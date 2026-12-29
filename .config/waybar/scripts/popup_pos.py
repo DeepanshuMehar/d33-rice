@@ -112,17 +112,17 @@ def _find_module_center_by_name(module_name: str, mods: list[tuple[int, int, int
     return None
 
 
-def compute_dropdown_pos(popup_w: int, module_name: str = "", y_gap: int = 6, margin: int = 8) -> tuple[int, int]:
+def compute_dropdown_pos(popup_w: int, module_name: str = "", y_gap: int = 6, margin: int = 8, prefer_module: bool = False) -> tuple[int, int]:
     """Compute logical (x_offset, y_offset) relative to Rofi's layer below Waybar."""
     bar_w, bar_h, mods = _query_waybar_modules()
     win_w = bar_w if bar_w > 0 else _get_monitor_width()
     bar_h_eff = bar_h if bar_h > 0 else 40
 
-    anchor_cx: int | None = None
+    anchor_cx = _find_module_center_by_name(module_name, mods) if prefer_module else None
     cur = _get_cursor_pos()
 
     # 1. Best match: live Waybar module under the cursor
-    if cur and mods and cur[1] <= bar_h_eff + 24:
+    if anchor_cx is None and cur and mods and cur[1] <= bar_h_eff + 24:
         cx = cur[0]
         for x, _y, w, _h in mods:
             if x <= cx <= x + w:

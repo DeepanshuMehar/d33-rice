@@ -54,7 +54,6 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("wl-paste --type text --watch cliphist -max-items 2000 store")
 	hl.exec_cmd("wl-paste --type image --watch cliphist -max-items 2000 store")
 	hl.exec_cmd("swaync")
-	hl.exec_cmd("~/.config/hypr/scripts/battery-notify.sh")
 	hl.exec_cmd("sh -c 'pgrep -x xfce-polkit >/dev/null || GTK_THEME=adw-gtk3-dark /usr/lib/xfce-polkit/xfce-polkit'")
 	hl.exec_cmd("sh -c 'warp-cli connect >/dev/null 2>&1; warp-taskbar'")
 	hl.exec_cmd("python3 ~/.config/hypr/scripts/wallpaper-theme.py --wait")
@@ -429,26 +428,26 @@ hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 -- Laptop multimedia keys for volume and LCD brightness
 hl.bind(
 	"XF86AudioRaiseVolume",
-	hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/osd-notify vol-up 5%"),
+	hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"),
 	{ locked = true, repeating = true }
 )
 hl.bind(
 	"XF86AudioLowerVolume",
-	hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/osd-notify vol-down 5%"),
+	hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),
 	{ locked = true, repeating = true }
 )
 hl.bind(
 	"XF86AudioMute",
-	hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/osd-notify vol-mute"),
+	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),
 	{ locked = true, repeating = true }
 )
 hl.bind(
 	"XF86AudioMicMute",
-	hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/osd-notify mic-mute"),
+	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
 	{ locked = true, repeating = true }
 )
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/osd-notify bri-up 5%"), { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/osd-notify bri-down 5%"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"), { locked = true, repeating = true })
 
 -- Requires playerctl
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
@@ -570,7 +569,6 @@ hl.window_rule({
 -- Liquid Glass layer rules (restricted to lightweight UI components; low ignore_alpha preserves clear center blur)
 hl.layer_rule({ name = "selection-no-anim", match = { namespace = "^selection$" }, no_anim = true })
 hl.layer_rule({ name = "waybar-liquid-glass", match = { namespace = "^waybar$" }, blur = true, ignore_alpha = 0.10 })
-hl.layer_rule({ name = "osd-pill-glass", match = { namespace = "^osd-pill$" }, blur = true, ignore_alpha = 0.10, animation = "slide top" })
 hl.layer_rule({
 	name = "rofi-liquid-glass",
 	match = { namespace = "^rofi$" },
