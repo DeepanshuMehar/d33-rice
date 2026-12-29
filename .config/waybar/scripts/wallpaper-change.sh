@@ -5,7 +5,7 @@ WALLDIR="$HOME/Pictures/wallpapers"
 WP="$(find "$WALLDIR" -type f ! -name '.*' \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | shuf -n 1)"
 [ -n "$WP" ] || exit 1
 
-awww img "$WP" --transition-type center || exit 1
+awww img "$WP" --transition-type random --transition-duration 2.5 || exit 1
 
 python3 - "$WP" "$WALLDIR" <<'PY'
 import os, re, sys, tempfile

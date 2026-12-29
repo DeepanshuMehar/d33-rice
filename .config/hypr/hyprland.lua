@@ -102,7 +102,8 @@ hl.config({
 ---- LOOK AND FEEL ----
 -----------------------
 
-local LIQUID_GLASS_ACRYLIC = true -- Set to false for low-resource 1-pass kawase fallback
+local has_theme_manager = package.searchpath("theme_manager", package.path) ~= nil
+local LIQUID_GLASS_ACRYLIC = true -- Fallback when theme_manager.lua is absent
 
 local blurConfig = LIQUID_GLASS_ACRYLIC
 		and {
@@ -168,21 +169,15 @@ hl.config({
 	},
 
 	decoration = {
-		rounding = 12,
 		rounding_power = 3,
 
 		-- Change transparency of focused and unfocused windows
 		active_opacity = 1.0,
 		inactive_opacity = 0.90,
+	},
 
-		shadow = {
-			enabled = true,
-			range = 4,
-			render_power = 4,
-			color = colors.shadow,
-		},
-
-		blur = blurConfig,
+	render = {
+		direct_scanout = 1,
 	},
 
 	animations = {
@@ -190,15 +185,28 @@ hl.config({
 	},
 })
 
+if not has_theme_manager then
+	hl.config({
+		decoration = {
+			rounding = 12,
+			shadow = {
+				enabled = true,
+				range = 4,
+				render_power = 4,
+				color = colors.shadow,
+			},
+			blur = blurConfig,
+		},
+	})
+end
+
 -- Default curves and animations, see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Animations/
 
 -- Curves
 hl.curve("easeOutQuint", { type = "bezier", points = { { 0.15, 1 }, { 0.29, 1 } } })
-hl.curve("easeInOutCubic", { type = "bezier", points = { { 0.25, 0.05 }, { 0.31, 1 } } })
 hl.curve("linear", { type = "bezier", points = { { 0.24, 0.10 }, { 1, 1 } } })
 hl.curve("almostLinear", { type = "bezier", points = { { 0.18, 0.10 }, { 0.80, 1 } } })
 hl.curve("quick", { type = "bezier", points = { { 0.22, 0 }, { 0.2, 1 } } })
-hl.curve("wave", { type = "bezier", points = { { 0.05, 0.35 }, { 0.05, 1.05 } } })
 hl.curve("overshot", { type = "bezier", points = { { 0.04, 0.8 }, { 0.3, 1.08 } } })
 hl.curve("bounce", { type = "bezier", points = { { 0.05, 0.5 }, { 0.1, 1.1 } } })
 
@@ -266,9 +274,11 @@ hl.config({
 
 hl.config({
 	misc = {
-		force_default_wallpaper = -1, -- Set to 0 or 1 to disable the anime mascot wallpapers
-		disable_hyprland_logo = false, -- If true disables the random hyprland logo / anime girl background. :(
+		force_default_wallpaper = 0, -- Disabled since awww manages wallpapers
+		disable_hyprland_logo = true,
 		disable_splash_rendering = true,
+		mouse_move_enables_dpms = true,
+		key_press_enables_dpms = true,
 	},
 })
 
@@ -300,13 +310,6 @@ hl.gesture({
 	fingers = 3,
 	direction = "horizontal",
 	action = "workspace",
-})
-
--- Example per-device config
--- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Devices/ for more
-hl.device({
-	name = "epic-mouse-v1",
-	sensitivity = -0.5,
 })
 
 ---------------------
@@ -589,37 +592,39 @@ hl.window_rule({
 	center = true,
 })
 
--- Liquid Glass layer rules (restricted to lightweight UI components; low ignore_alpha preserves clear center blur)
+-- Liquid Glass layer rules (fallback only when theme_manager.lua is absent)
 hl.layer_rule({ name = "selection-no-anim", match = { namespace = "^selection$" }, no_anim = true })
-hl.layer_rule({ name = "waybar-liquid-glass", match = { namespace = "^waybar$" }, blur = true, ignore_alpha = 0.10 })
-hl.layer_rule({
-	name = "rofi-liquid-glass",
-	match = { namespace = "^rofi$" },
-	blur = true,
-	ignore_alpha = 0.12,
-	animation = "slide top",
-})
-hl.layer_rule({
-	name = "logout-liquid-glass",
-	match = { namespace = "^logout_dialog$" },
-	blur = true,
-	ignore_alpha = 0.12,
-	animation = "fade",
-})
-hl.layer_rule({
-	name = "swaync-notifications-liquid-glass",
-	match = { namespace = "^swaync-notification-window$" },
-	blur = true,
-	ignore_alpha = 0.12,
-	animation = "fade",
-})
-hl.layer_rule({
-	name = "swaync-cc-liquid-glass",
-	match = { namespace = "^swaync-control-center$" },
-	blur = true,
-	ignore_alpha = 0.12,
-	animation = "fade",
-})
+if not has_theme_manager then
+	hl.layer_rule({ name = "waybar-liquid-glass", match = { namespace = "^waybar$" }, blur = true, ignore_alpha = 0.10 })
+	hl.layer_rule({
+		name = "rofi-liquid-glass",
+		match = { namespace = "^rofi$" },
+		blur = true,
+		ignore_alpha = 0.12,
+		animation = "slide top",
+	})
+	hl.layer_rule({
+		name = "logout-liquid-glass",
+		match = { namespace = "^logout_dialog$" },
+		blur = true,
+		ignore_alpha = 0.12,
+		animation = "fade",
+	})
+	hl.layer_rule({
+		name = "swaync-notifications-liquid-glass",
+		match = { namespace = "^swaync-notification-window$" },
+		blur = true,
+		ignore_alpha = 0.12,
+		animation = "fade",
+	})
+	hl.layer_rule({
+		name = "swaync-cc-liquid-glass",
+		match = { namespace = "^swaync-control-center$" },
+		blur = true,
+		ignore_alpha = 0.12,
+		animation = "fade",
+	})
+end
 
 -- Restrict blur overhead on large application windows
 hl.window_rule({
