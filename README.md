@@ -138,7 +138,7 @@ Blur is limited to desktop UI layers. Regular application windows have blur disa
 | `Super + Alt + R` | Reload Waybar and SwayNC |
 | `Super + Ctrl + B` | Toggle Waybar visibility |
 | `Super + F11` | Toggle `hyprpower` performance mode |
-| `Super + M` | Exit Hyprland |
+| `Super + Shift + M` | Exit Hyprland |
 
 </details>
 

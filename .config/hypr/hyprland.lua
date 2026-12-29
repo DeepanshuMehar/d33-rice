@@ -91,7 +91,7 @@ hl.env("SUDO_ASKPASS", os.getenv("HOME") .. "/.local/bin/rofi-askpass")
 
 hl.config({
 	decoration = {
-		dim_inactive = true,
+		dim_inactive = false,
 		dim_around = 0.30,
 		dim_special = 0.20,
 		dim_strength = 0.1,
@@ -346,13 +346,13 @@ hl.bind(
 	)
 )
 hl.bind(mainMod .. " + CTRL + B", hl.dsp.exec_cmd("pkill -SIGUSR1 -u $(id -u) --env HYPRLAND_INSTANCE_SIGNATURE=$HYPRLAND_INSTANCE_SIGNATURE -x waybar"))
-hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("~/.config/rofi/applauncher/launcher.sh || pkill rofi"))
-hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("~/.config/rofi/emoji/launcher.sh || pkill rofi"))
-hl.bind(mainMod .. " + CTRL + V", hl.dsp.exec_cmd("~/.config/rofi/cliphist/launcher.sh || pkill rofi"))
-hl.bind(mainMod .. " + ALT + V", hl.dsp.exec_cmd("~/.config/rofi/cliphist/launcher.sh || pkill rofi"))
-hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("~/.config/rofi/wallpaper-changer/launcher.sh || pkill rofi"))
+hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("pkill -x rofi || ~/.config/rofi/applauncher/launcher.sh"))
+hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("pkill -x rofi || ~/.config/rofi/emoji/launcher.sh"))
+hl.bind(mainMod .. " + CTRL + V", hl.dsp.exec_cmd("pkill -x rofi || ~/.config/rofi/cliphist/launcher.sh"))
+hl.bind(mainMod .. " + ALT + V", hl.dsp.exec_cmd("pkill -x rofi || ~/.config/rofi/cliphist/launcher.sh"))
+hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("pkill -x rofi || ~/.config/rofi/wallpaper-changer/launcher.sh"))
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("~/.config/waybar/scripts/wallpaper-change.sh"))
-hl.bind(mainMod .. " + M", hl.dsp.exit())
+hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exit())
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("swaync-client -t"))
 hl.bind(mainMod .. " + K", hl.dsp.exec_cmd("~/.config/hypr/scripts/keybinds-cheatsheet.sh"))
 hl.bind(mainMod .. " + SHIFT + D", hl.dsp.exec_cmd("~/.config/hypr/scripts/ws1-autostart.sh"))

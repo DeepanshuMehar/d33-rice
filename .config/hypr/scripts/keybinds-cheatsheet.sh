@@ -53,6 +53,6 @@ Super + F11            Toggle hyprpower (pause effects)
 Super + Alt + L        Lock Screen (hyprlock)
 Super + Alt + R        Reload Waybar & SwayNC
 Super + Ctrl + B       Toggle Waybar
-Super + M              Exit Hyprland
+Super + Shift + M      Exit Hyprland
 Super + Z / KP+ / -    Screen Zoom In/Out
 EOF
