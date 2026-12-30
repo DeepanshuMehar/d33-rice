@@ -16,14 +16,9 @@ A Lua-based Hyprland setup for Arch Linux laptops with integrated graphics. Thre
 
 [Watch Pac-Man demo (60 FPS)](screenshots/pacman-last-stand-60fps.mp4)
 
-<details>
-<summary>More screenshots</summary>
-
 | Empty workspace | Kitty running Fastfetch on workspace 6 | SwayNC control center |
 | :---: | :---: | :---: |
 | ![Empty desktop](screenshots/blank-workspace.png) | ![Kitty with Fastfetch](screenshots/kitty-workspace6.png) | ![SwayNC control center](screenshots/swaync-cc.png) |
-
-</details>
 
 ## Installation
 
