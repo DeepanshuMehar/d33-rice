@@ -4,9 +4,9 @@ A Lua-based Hyprland setup for Arch Linux laptops with integrated graphics. Thre
 
 [Install](#installation) · [Shortcuts](#shortcuts) · [Laptop controls](#laptop-controls) · [Memory usage](#memory-usage) · [Restore configs](#restore-configs)
 
-![Workspace 1 with the three floating Waybar panels](screenshots/workspace1.png)
+![Workspace 1 with the three floating Waybar panels](screenshots/workspace1-50fps.gif)
 
-[Watch the desktop demo (60 FPS)](screenshots/workspace1-60fps.mp4) · [View the animated preview (GIF)](screenshots/workspace1-50fps.gif)
+[Watch the desktop demo (60 FPS)](screenshots/workspace1-60fps.mp4) · [View the still screenshot](screenshots/workspace1.png)
 
 ![Waybar close-up showing workspaces, media controls and system indicators](screenshots/waybar.png)
 
@@ -19,9 +19,9 @@ A Lua-based Hyprland setup for Arch Linux laptops with integrated graphics. Thre
 <details>
 <summary>More screenshots</summary>
 
-| Empty workspace | Kitty running Fastfetch on workspace 2 |
-| :---: | :---: |
-| ![Empty desktop](screenshots/blank-workspace.png) | ![Kitty with Fastfetch](screenshots/kitty-workspace6.png) |
+| Empty workspace | Kitty running Fastfetch on workspace 6 | SwayNC control center |
+| :---: | :---: | :---: |
+| ![Empty desktop](screenshots/blank-workspace.png) | ![Kitty with Fastfetch](screenshots/kitty-workspace6.png) | ![SwayNC control center](screenshots/swaync-cc.png) |
 
 </details>
 
