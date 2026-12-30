@@ -1,11 +1,11 @@
 /* Managed by Hypr Theme Manager */
-@define-color glass-shell        rgba(18, 22, 32, 0.28);
-@define-color glass-card         rgba(22, 27, 40, 0.34);
+@define-color glass-shell        rgba(19, 23, 32, 0.28);
+@define-color glass-card         rgba(23, 28, 40, 0.34);
 @define-color glass-surface      rgba(255, 255, 255, 0.08);
 @define-color glass-surface-alt  rgba(255, 255, 255, 0.13);
-@define-color glass-hover        rgba(255, 255, 255, 0.20);
+@define-color glass-hover        rgba(94, 234, 212, 0.16);
 @define-color glass-border-top   rgba(255, 255, 255, 0.54);
-@define-color glass-border-side  rgba(128, 117, 212, 0.30);
+@define-color glass-border-side  rgba(129, 118, 212, 0.30);
 @define-color glass-border-bot   rgba(255, 255, 255, 0.09);
 @define-color text-primary       #ffffff;
 @define-color text-secondary     #eef3fa;

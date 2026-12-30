@@ -44,13 +44,16 @@ def get_paired_devices() -> list[tuple[str, str, bool, str]]:
     return devices
 
 
+def _ellipsize(text: str, limit: int = 24) -> str:
+    return text if len(text) <= limit else text[: limit - 1] + "…"
+
+
 def main() -> None:
     if not popup_pos.rofi_prepare("bluetooth"):
         return
 
     try:
         width = 360
-        x_off, y_off = popup_pos.compute_dropdown_pos(width, module_name="bluetooth", y_gap=6)
 
         while True:
             powered = is_powered()
@@ -60,20 +63,13 @@ def main() -> None:
                 entries.append(("󰑐  Scan Devices (5s)", "scan", ""))
                 for mac, name, connected, batt in get_paired_devices():
                     mark = "✔ " if connected else "  "
-                    entries.append((f"{mark}󰂱 {name}{batt}", "toggle", f"{mac}|{name}|{int(connected)}"))
+                    entries.append((f"{mark}󰂱 {_ellipsize(name)}{batt}", "toggle", f"{mac}|{name}|{int(connected)}"))
             else:
                 entries.append(("󰂯  Enable Bluetooth", "power", "on"))
             entries.append(("󰒓  Open Bluetooth Manager", "gui", ""))
 
             lines = min(10, max(3, len(entries)))
-            height = min(340, 74 + lines * 33)
-            override = (
-                f"window {{ width: {width}px; height: {height}px; "
-                f"location: north west; anchor: north west; "
-                f"x-offset: {x_off}px; y-offset: {y_off}px; border-radius: 14px; }} "
-                f"listview {{ lines: {lines}; }} "
-                'element { padding: 6px 10px; } element-text { font: "JetBrainsMono Nerd Font 10"; }'
-            )
+            override = popup_pos.build_theme_str(width, 0, lines, module_name="bluetooth", y_gap=6)
             prompt = "󰂱 Bluetooth" if powered else "󰂲 Bluetooth (Off)"
             res = subprocess.run(
                 [

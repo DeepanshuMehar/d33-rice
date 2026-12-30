@@ -193,7 +193,9 @@ def build_theme_str(popup_w: int, popup_h: int, lines: int, module_name: str = "
         f"window {{ width: {popup_w}px; {height_part}"
         f"location: north west; anchor: north west; "
         f"x-offset: {x_off}px; y-offset: {y_off}px; border-radius: 14px; }} "
-        f"listview {{ lines: {lines}; }} "
+        f"mainbox {{ padding: 12px; spacing: 4px; }} "
+        f'prompt {{ font: "JetBrainsMono Nerd Font 11"; }} '
+        f"listview {{ lines: {lines}; dynamic: true; fixed-height: false; spacing: 4px; }} "
         f'element {{ padding: 6px 10px; }} element-text {{ font: "{font}"; }}'
     )
 

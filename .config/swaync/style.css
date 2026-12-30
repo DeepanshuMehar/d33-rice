@@ -1,7 +1,7 @@
 @import "colors.css";
 
 * {
-  font-family: "Inter", "Geist", "Adwaita Sans", "JetBrainsMono Nerd Font", "FiraCode Nerd Font Propo", sans-serif;
+  font-family: "JetBrainsMono Nerd Font", sans-serif;
   font-size: 12px;
   background-clip: padding-box;
 }
@@ -119,7 +119,7 @@ blankwindow,
 }
 
 .notification-row .notification-background .notification .notification-default-action .notification-content .text-box .summary {
-  font-size: 12.5px;
+  font-size: 11pt;
   font-weight: 700;
   color: @text-primary;
   background: transparent;
@@ -139,7 +139,7 @@ blankwindow,
 }
 
 .notification-row .notification-background .notification .notification-default-action .notification-content .text-box .body {
-  font-size: 11.5px;
+  font-size: 11pt;
   font-weight: 400;
   color: @text-secondary;
   background: transparent;

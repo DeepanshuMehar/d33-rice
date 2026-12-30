@@ -5,7 +5,7 @@ configuration {
 }
 
 * {
-    font:                        "Adwaita Sans 11";
+    font:                        "JetBrainsMono Nerd Font 10";
     background-color:            transparent;
     text-color:                  #ECEFF4FF;
 }
@@ -18,14 +18,14 @@ window {
     width:                       380px;
     border:                      1px solid;
     border-color:                #FFFFFF24;
-    border-radius:               16px;
+    border-radius:               14px;
     background-color:            #0E101455;
     cursor:                      "default";
 }
 
 mainbox {
-    spacing:                     6px;
-    padding:                     10px;
+    spacing:                     4px;
+    padding:                     12px;
     background-color:            transparent;
     children:                    [ "inputbar", "listview" ];
 }
@@ -41,6 +41,7 @@ inputbar {
 }
 
 prompt {
+    font:                        "JetBrainsMono Nerd Font 11";
     text-color:                  #9CA6B5FF;
 }
 
@@ -55,12 +56,12 @@ listview {
     dynamic:                     true;
     scrollbar:                   false;
     fixed-height:                false;
-    spacing:                     3px;
+    spacing:                     4px;
     padding:                     2px 0px;
 }
 
 element {
-    padding:                     8px 12px;
+    padding:                     6px 10px;
     border:                      1px solid;
     border-color:                transparent;
     border-radius:               10px;

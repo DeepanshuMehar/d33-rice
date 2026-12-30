@@ -274,8 +274,8 @@ def generate_waybar(style: ThemeStyleSettings, sysinfo: SystemInfo) -> list[Plan
     fg, fg_muted, fg_hover = _text_palette(style)
     b_top, b_side, b_bot = _edge_colors_css(style)
     bg = rgba_css(style.tint_color, style.background_opacity)
-    hover_bg = rgba_css("#ffffff" if fg == "#eceff4" else "#000000", 0.08)
-    active_bg = rgba_css(style.accent_color, 0.24) if style.preset != "liquid_glass" else rgba_css("#ffffff", 0.14)
+    hover_bg = rgba_css(style.accent_color, 0.16)
+    active_bg = rgba_css(style.accent_color, 0.28)
     grad = _iridescent_edge_gradient_css(style)
     rad = min(18, max(0, style.corner_radius))
 
@@ -304,7 +304,7 @@ def generate_waybar(style: ThemeStyleSettings, sysinfo: SystemInfo) -> list[Plan
     style_css = f"""@import 'colors.css';
 
 * {{
-    font-family: "JetBrainsMono Nerd Font", "Inter", "Geist", "Adwaita Sans", "Noto Sans", sans-serif;
+    font-family: "JetBrainsMono Nerd Font", monospace;
     font-size: 12.5px;
     font-weight: 500;
     border: none;
@@ -368,7 +368,7 @@ window#waybar {{
     border: none;
     box-shadow: none;
     color: @fg;
-    padding: 0 9px;
+    padding: 0 8px;
     margin: 3px 2px;
     border-radius: {max(4, min(12, rad - 4))}px;
     transition: background-color 140ms ease-out, color 140ms ease-out;
@@ -398,16 +398,56 @@ window#waybar {{
 
 #image.pacman:hover,
 #custom-arch:hover,
+#custom-cpu:hover,
 #custom-updates:hover,
 #custom-swaync:hover,
 #network:hover,
 #bluetooth:hover,
+#custom-nightmode:hover,
+#backlight:hover,
 #pulseaudio:hover,
+#battery:hover,
+#custom-hyprpower:hover,
+#custom-weather:hover,
 #clock:hover,
 #custom-wlogout:hover,
 #mpris:hover {{
     background-color: @glass-hover;
     color: @fg-hover;
+}}
+
+#custom-swaync,
+#network,
+#bluetooth,
+#custom-nightmode,
+#pulseaudio.mic,
+#custom-hyprpower,
+#custom-wlogout {{
+    font-size: 14px;
+}}
+
+#custom-swaync {{
+    color: #89b4fa;
+}}
+
+#network {{
+    color: #94e2d5;
+}}
+
+#bluetooth {{
+    color: #89b4fa;
+}}
+
+#custom-nightmode {{
+    color: #f9e2af;
+}}
+
+#pulseaudio.mic {{
+    color: #a6e3a1;
+}}
+
+#custom-wlogout {{
+    color: #f38ba8;
 }}
 
 #workspaces {{
@@ -443,12 +483,37 @@ window#waybar {{
     color: @state-muted;
 }}
 
+#battery.charging,
+#battery.plugged {{
+    color: #a6e3a1;
+}}
+
 #battery.warning {{
     color: @state-warning;
 }}
 
 #battery.critical {{
     color: @state-critical;
+}}
+
+#bluetooth.disabled {{
+    color: @fg-muted;
+}}
+
+#bluetooth.connected {{
+    color: #74c7ec;
+}}
+
+#custom-nightmode.on {{
+    color: #fab387;
+}}
+
+#network.disconnected {{
+    color: @state-critical;
+}}
+
+#custom-swaync.notification {{
+    color: #89b4fa;
 }}
 
 #custom-hyprpower.on {{
@@ -487,7 +552,7 @@ def generate_swaync(style: ThemeStyleSettings, sysinfo: SystemInfo) -> list[Plan
     card_bg = rgba_css(style.tint_color, clamp(style.background_opacity + 0.08, 0.14, 0.94))
     surface_bg = rgba_css("#ffffff" if fg == "#eceff4" else "#000000", 0.07)
     surface_alt = rgba_css("#ffffff" if fg == "#eceff4" else "#000000", 0.12)
-    hover_bg = rgba_css("#ffffff" if fg == "#eceff4" else "#000000", 0.18)
+    hover_bg = rgba_css(style.accent_color, 0.16)
     grad = _iridescent_edge_gradient_css(style)
     rad = style.corner_radius
     inner_rad = max(4, rad - 4)
@@ -527,7 +592,7 @@ def generate_swaync(style: ThemeStyleSettings, sysinfo: SystemInfo) -> list[Plan
     style_css = f"""@import "colors.css";
 
 * {{
-  font-family: "Inter", "Geist", "Adwaita Sans", "JetBrainsMono Nerd Font", "FiraCode Nerd Font Propo", sans-serif;
+  font-family: "JetBrainsMono Nerd Font", sans-serif;
   font-size: 12px;
   background-clip: padding-box;
 }}
@@ -645,7 +710,7 @@ blankwindow,
 }}
 
 .notification-row .notification-background .notification .notification-default-action .notification-content .text-box .summary {{
-  font-size: 12.5px;
+  font-size: 11pt;
   font-weight: 700;
   color: @text-primary;
   background: transparent;
@@ -665,7 +730,7 @@ blankwindow,
 }}
 
 .notification-row .notification-background .notification .notification-default-action .notification-content .text-box .body {{
-  font-size: 11.5px;
+  font-size: 11pt;
   font-weight: 400;
   color: @text-secondary;
   background: transparent;
@@ -1094,8 +1159,8 @@ window {{
 mainbox {{
     background-color:   transparent;
     border:             0px solid;
-    padding:            8px;
-    spacing:            6px;
+    padding:            12px;
+    spacing:            4px;
 }}
 
 inputbar {{
@@ -1109,6 +1174,7 @@ inputbar {{
 }}
 
 prompt {{
+    font:               "JetBrainsMono Nerd Font 11";
     background-color:   transparent;
     text-color:         @foreground;
     padding:            0px 4px 0px 0px;
@@ -1124,7 +1190,7 @@ entry {{
 
 listview {{
     background-color:   transparent;
-    spacing:            3px;
+    spacing:            4px;
 }}
 
 element {{
@@ -1133,7 +1199,7 @@ element {{
     border:             1px solid;
     border-color:       transparent;
     border-radius:      {inner_rad}px;
-    padding:            7px 10px;
+    padding:            6px 10px;
 }}
 
 element normal.normal,

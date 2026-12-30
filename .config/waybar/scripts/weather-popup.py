@@ -10,6 +10,7 @@ import json
 import os
 import subprocess
 import sys
+import textwrap
 from datetime import datetime
 from pathlib import Path
 import requests
@@ -53,21 +54,32 @@ def load_wttr() -> dict:
     return data
 
 
-def show_rofi(kind: str, title: str, lines: list[str], width: int = 470, height: int = 360) -> None:
+def _wrap_lines(lines: list[str], width: int = 44) -> list[str]:
+    out: list[str] = []
+    for line in lines:
+        if len(line) <= width:
+            out.append(line)
+        else:
+            out.extend(textwrap.wrap(line, width=width, subsequent_indent="  "))
+    return out
+
+
+def show_rofi(kind: str, title: str, lines: list[str], width: int = 420, height: int = 0) -> None:
     if not popup_pos.rofi_prepare(kind):
         return
     try:
+        wrapped = _wrap_lines(lines, width=44)
         override = popup_pos.build_theme_str(
             width,
             height,
-            min(14, max(4, len(lines))),
+            min(14, max(4, len(wrapped))),
             module_name="custom/weather",
             y_gap=6,
             font="JetBrainsMono Nerd Font 10",
         )
         subprocess.run(
             ["rofi", "-dmenu", "-i", "-no-custom", "-p", title, "-theme", THEME, "-theme-str", override],
-            input="\n".join(lines),
+            input="\n".join(wrapped),
             text=True,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
@@ -106,7 +118,7 @@ def show_today() -> None:
         lines.append(
             f"{hh:02d}:00  {hi}  {h['tempC']:>3}°C · {h['weatherDesc'][0]['value'].strip():<16} rain {rain}%"
         )
-    show_rofi("weather-today", f"󰖕 Today · {city}", lines, width=470, height=365)
+    show_rofi("weather-today", f"󰖕 Today · {city}", lines, width=420, height=0)
 
 
 def show_week() -> None:
@@ -117,7 +129,7 @@ def show_week() -> None:
     lon = area.get("longitude", "")
 
     if not lat or not lon:
-        show_rofi("weather-week", "󰖕 7-Day Forecast", ["Location coordinates unavailable."], width=400, height=150)
+        show_rofi("weather-week", "󰖕 7-Day Forecast", ["Location coordinates unavailable."], width=420, height=0)
         return
 
     import time
@@ -141,27 +153,27 @@ def show_week() -> None:
             pass
     d = data["daily"]
     lines = [
-        f"󰖕  {city} — 7-Day Advanced Forecast",
-        "Day       Icon Condition      Min/Max   Rain  UV   Wind",
-        "─────────────────────────────────────────────────────────",
+        f"󰖕  {city} — 7-Day Forecast",
+        "Day    Icon Condition    Min/Max Rain Wind",
+        "───────────────────────────────────────────",
     ]
     for i, day_str in enumerate(d["time"]):
         dt = datetime.strptime(day_str, "%Y-%m-%d")
         label = "Today" if i == 0 else dt.strftime("%a %d")
         ico, desc = WMO_DESC.get(d["weather_code"][i], ("󰖐", "Cloudy"))
+        desc_short = desc if len(desc) <= 12 else desc[:11] + "…"
         tmin = round(d["temperature_2m_min"][i])
         tmax = round(d["temperature_2m_max"][i])
         rain = d["precipitation_probability_max"][i]
-        uv = round(d["uv_index_max"][i], 1)
         wind = round(d["wind_speed_10m_max"][i])
         lines.append(
-            f"{label:<9} {ico}   {desc:<14} {tmin:>2}°/{tmax:<2}°C  {rain:>3}%  {uv:<4} {wind:>2}km/h"
+            f"{label:<6} {ico}   {desc_short:<12} {tmin:>2}/{tmax:<2}° {rain:>3}% {wind:>2}km"
         )
-    lines.append("─────────────────────────────────────────────────────────")
+    lines.append("───────────────────────────────────────────")
     sr0 = d["sunrise"][0].split("T")[-1]
     ss0 = d["sunset"][0].split("T")[-1]
-    lines.append(f"Today Sun: ↑ {sr0}  ↓ {ss0}  (Esc/Enter to close)")
-    show_rofi("weather-week", f"󰖕 7-Day · {city}", lines, width=600, height=345)
+    lines.append(f"Sun: ↑ {sr0}  ↓ {ss0}  (Esc/Enter to close)")
+    show_rofi("weather-week", f"󰖕 7-Day · {city}", lines, width=420, height=0)
 
 
 def main() -> None:
@@ -172,7 +184,7 @@ def main() -> None:
         else:
             show_today()
     except Exception as exc:
-        show_rofi("weather-err", "Weather Error", [str(exc)], width=440, height=150)
+        show_rofi("weather-err", "Weather Error", [str(exc)], width=420, height=0)
 
 
 if __name__ == "__main__":

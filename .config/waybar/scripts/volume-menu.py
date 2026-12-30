@@ -19,8 +19,8 @@ THEME = popup_pos.DEFAULT_THEME
 
 def clean_desc(desc: str) -> str:
     desc = re.sub(r"^.*?HD Audio\s+", "", desc or "Unknown")
-    desc = desc.replace(" (Stereo)", "").replace(" Output", "")
-    return desc.strip()[:34]
+    desc = desc.replace(" (Stereo)", "").replace(" Output", "").strip()
+    return desc if len(desc) <= 28 else desc[:27] + "…"
 
 
 def get_default(kind: str) -> str:
@@ -77,7 +77,6 @@ def main() -> None:
     try:
         target = "@DEFAULT_SINK@" if kind == "sink" else "@DEFAULT_SOURCE@"
         width = 360
-        x_off, y_off = popup_pos.compute_dropdown_pos(width, module_name=module_name, y_gap=6)
 
         while True:
             default_name = get_default(kind)
@@ -104,14 +103,7 @@ def main() -> None:
             entries.append(("󰒓  Open pavucontrol", "mixer", ""))
 
             lines = min(11, len(entries))
-            height = min(380, 74 + lines * 33)
-            override = (
-                f"window {{ width: {width}px; height: {height}px; "
-                f"location: north west; anchor: north west; "
-                f"x-offset: {x_off}px; y-offset: {y_off}px; border-radius: 14px; }} "
-                f"listview {{ lines: {lines}; }} "
-                'element { padding: 6px 10px; } element-text { font: "JetBrainsMono Nerd Font 10"; }'
-            )
+            override = popup_pos.build_theme_str(width, 0, lines, module_name=module_name, y_gap=6)
             res = subprocess.run(
                 [
                     "rofi", "-dmenu", "-i", "-no-custom",
