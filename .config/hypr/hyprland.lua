@@ -219,7 +219,7 @@ hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.0, bezier = "al
 hl.animation({ leaf = "workspaces", enabled = true, speed = 2.5, bezier = "overshot" })
 hl.animation({ leaf = "workspacesIn", enabled = true, speed = 2.8, bezier = "overshot", style = "slidefade 10%" })
 hl.animation({ leaf = "workspacesOut", enabled = true, speed = 2.8, bezier = "overshot", style = "slidefade 10%" })
-hl.animation({ leaf = "zoomFactor", enabled = true, speed = 6, bezier = "quick" })
+hl.animation({ leaf = "zoomFactor", enabled = true, speed = 5.5, bezier = "easeOutQuint" })
 
 -- Ref https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/
 -- "Smart gaps" / "No gaps when only"
@@ -393,11 +393,23 @@ local function zoom(offset)
 end
 
 hl.bind("SUPER + Z", zoom)
-hl.bind("SUPER + KP_ADD", function()
-	zoom(0.5)
+hl.bind("SUPER + SHIFT + Z", function()
+	hl.config({ cursor = { zoom_factor = MIN_ZOOM } })
 end)
+hl.bind("SUPER + equal", function()
+	zoom(0.25)
+end, { repeating = true })
+hl.bind("SUPER + KP_ADD", function()
+	zoom(0.25)
+end, { repeating = true })
 hl.bind("SUPER + minus", function()
-	zoom(-0.5)
+	zoom(-0.25)
+end, { repeating = true })
+hl.bind("SUPER + SHIFT + mouse_up", function()
+	zoom(0.15)
+end)
+hl.bind("SUPER + SHIFT + mouse_down", function()
+	zoom(-0.15)
 end)
 
 -- Switch workspaces with mainMod + [0-9]
