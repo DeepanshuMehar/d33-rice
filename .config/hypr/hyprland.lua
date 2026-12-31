@@ -201,6 +201,7 @@ hl.curve("almostLinear", { type = "bezier", points = { { 0.18, 0.10 }, { 0.80, 1
 hl.curve("quick", { type = "bezier", points = { { 0.22, 0 }, { 0.2, 1 } } })
 hl.curve("overshot", { type = "bezier", points = { { 0.04, 0.8 }, { 0.3, 1.08 } } })
 hl.curve("bounce", { type = "bezier", points = { { 0.05, 0.5 }, { 0.1, 1.1 } } })
+hl.curve("smoothZoom", { type = "bezier", points = { { 0.22, 0.61 }, { 0.36, 1 } } })
 
 -- Animations
 hl.animation({ leaf = "global", enabled = true, speed = 1, bezier = "default" })
@@ -219,7 +220,7 @@ hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.0, bezier = "al
 hl.animation({ leaf = "workspaces", enabled = true, speed = 2.5, bezier = "overshot" })
 hl.animation({ leaf = "workspacesIn", enabled = true, speed = 2.8, bezier = "overshot", style = "slidefade 10%" })
 hl.animation({ leaf = "workspacesOut", enabled = true, speed = 2.8, bezier = "overshot", style = "slidefade 10%" })
-hl.animation({ leaf = "zoomFactor", enabled = true, speed = 5.5, bezier = "easeOutQuint" })
+hl.animation({ leaf = "zoomFactor", enabled = true, speed = 2.2, bezier = "smoothZoom" })
 
 -- Ref https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/
 -- "Smart gaps" / "No gaps when only"
@@ -377,13 +378,15 @@ hl.bind(mainMod .. " + ALT + J", hl.dsp.window.swap({ direction = "r" }))
 hl.bind(mainMod .. " + ALT + K", hl.dsp.window.swap({ direction = "u" }))
 hl.bind(mainMod .. " + ALT + Down", hl.dsp.window.swap({ direction = "d" }))
 
--- Magnifier
+-- Magnifier (macOS-style smooth proportional zoom)
 
-local function zoom(offset)
+hl.config({ cursor = { zoom_detached_camera = false, zoom_disable_aa = false } })
+
+local function zoom(factor)
 	local current = hl.get_config("cursor.zoom_factor")
-	if offset ~= nil then
-		current = current + offset
-	elseif current ~= MIN_ZOOM then
+	if factor ~= nil then
+		current = current * factor
+	elseif current > MIN_ZOOM + 0.01 then
 		current = MIN_ZOOM
 	else
 		current = ZOOM_TOGGLE_FACTOR
@@ -392,24 +395,26 @@ local function zoom(offset)
 	hl.config({ cursor = { zoom_factor = current } })
 end
 
-hl.bind("SUPER + Z", zoom)
+hl.bind("SUPER + Z", function()
+	zoom(nil)
+end)
 hl.bind("SUPER + SHIFT + Z", function()
 	hl.config({ cursor = { zoom_factor = MIN_ZOOM } })
 end)
 hl.bind("SUPER + equal", function()
-	zoom(0.25)
+	zoom(1.12)
 end, { repeating = true })
 hl.bind("SUPER + KP_ADD", function()
-	zoom(0.25)
+	zoom(1.12)
 end, { repeating = true })
 hl.bind("SUPER + minus", function()
-	zoom(-0.25)
+	zoom(1 / 1.12)
 end, { repeating = true })
 hl.bind("SUPER + SHIFT + mouse_up", function()
-	zoom(0.15)
+	zoom(1.07)
 end)
 hl.bind("SUPER + SHIFT + mouse_down", function()
-	zoom(-0.15)
+	zoom(1 / 1.07)
 end)
 
 -- Switch workspaces with mainMod + [0-9]
