@@ -8,17 +8,17 @@ case "${1:-toggle}" in
         case "$result" in ""|ok|nil) ;; *) printf '%s\n' "$result" >&2; exit 1 ;; esac
         pkill -RTMIN+10 -u "$UID" --env "HYPRLAND_INSTANCE_SIGNATURE=$HYPRLAND_INSTANCE_SIGNATURE" -x waybar || :
         if [[ -e $marker ]]; then
-            notify-send "󰓅  hyprpower: ON" "Blur, shadows and animations paused" -t 1600 || :
+            notify-send "󱓞  hyprpower: ON" "Blur, shadows and animations paused" -t 1600 || :
         else
-            notify-send "󰾅  hyprpower: OFF" "Theme effects restored" -t 1600 || :
+            notify-send "󰌪  hyprpower: OFF" "Theme effects restored" -t 1600 || :
         fi
         python3 "$HOME/.config/hypr/scripts/wallpaper-theme.py" --sync-cava-fps
         ;;
     json)
         if [[ -e $marker ]]; then
-            printf '%s\n' '{"text":"󰓅","tooltip":"hyprpower: ON\nBlur, shadows and animations paused","class":"on"}'
+            printf '%s\n' '{"text":"󱓞","tooltip":"hyprpower: ON\nBlur, shadows and animations paused","class":"on"}'
         else
-            printf '%s\n' '{"text":"󰾅","tooltip":"hyprpower: OFF\nTheme effects active","class":"off"}'
+            printf '%s\n' '{"text":"󰌪","tooltip":"hyprpower: OFF\nTheme effects active","class":"off"}'
         fi ;;
     status) if [[ -e $marker ]]; then echo ON; else echo OFF; fi ;;
     *) echo "Usage: perf-mode [toggle|on|off|status|json]" >&2; exit 2 ;;

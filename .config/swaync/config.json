@@ -29,7 +29,7 @@
   "hide-on-clear": true,
   "hide-on-action": true,
   "script-fail-notify": true,
-  "text-empty": "No Notification, homie :(",
+  "text-empty": "No notifications · d33-rice",
   "scripts": {
     "sound-script": {
       "exec": "paplay --volume=16384 ~/.config/swaync/notification.ogg",
