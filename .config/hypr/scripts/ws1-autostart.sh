@@ -41,4 +41,7 @@ if [[ -x $HOME/.cargo/bin/clock-rs ]] || command -v clock-rs >/dev/null; then
     if ! has_window 'w.class == "kitty-clock"'; then
         hyprctl eval 'hl.exec_cmd([[if command -v clock-rs >/dev/null; then exec kitty --single-instance --instance-group dashboard --class kitty-clock --title clock-rs -e clock-rs; else exec kitty --single-instance --instance-group dashboard --class kitty-clock --title clock-rs -e "$HOME/.cargo/bin/clock-rs"; fi]], {workspace="1"})'
     fi
+    wait_window 'w.class == "kitty-clock" and w.workspace and w.workspace.id == 1' || :
 fi
+
+python3 "$HOME/.config/hypr/scripts/ws1-layout.py" >/dev/null 2>&1 || :
