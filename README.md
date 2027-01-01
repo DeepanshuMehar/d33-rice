@@ -159,6 +159,8 @@ To inspect the same process names on your machine, run the following in a Hyprla
 ps -C Hyprland,swaync,waybar,hyprsunset,awww-daemon -o pid,comm,rss --sort=-rss
 ```
 
+**Boot time (`systemd-analyze`):** `895ms` (kernel) + `1.663s` (initrd) + `4.580s` (userspace) — `graphical.target` reached in **4.58s** (`18.483s` total including `7.211s` firmware and `4.133s` loader). Boot timings are hardware-dependent and vary across SSDs, BIOS firmware, and bootloader timeouts.
+
 ## Configuration files
 
 | Location | What to edit |
